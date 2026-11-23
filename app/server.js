@@ -3,6 +3,7 @@ const cookieParser = require("cookie-parser");
 const env = require("../env.json");
 
 const userRouter = require("./routes/userRouter.js");
+const friendshipRouter = require("./routes/friendshipRouter.js");
 const { startPriceUpdater } = require("./services/priceUpdater.js");
 
 const hostname = "localhost";
@@ -14,6 +15,7 @@ app.use(express.json());
 app.use(express.static("public"));
 
 app.use(userRouter);
+app.use("/api/friendships", friendshipRouter);
 
 app.listen(port, hostname, () => {
     console.log(`http://${hostname}:${port}`);
