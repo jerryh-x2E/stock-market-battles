@@ -1,8 +1,4 @@
-body {
-    height: 100vh;
-    display: flex;
-    flex-flow: column nowrap;
-}
+body { height: 100vh; }
 
 p {
     color: #6B7280;

@@ -60,4 +60,66 @@ function getUserId(username) {
     });
 }
 
-module.exports = { signUp, checkLogin, checkUsername, getUserId };
+function getProfileInfo(userId) {
+    const stats = pool.query(
+        `SELECT games_played, games_won, best_return
+        FROM user WHERE id = $1`, [userId]
+    ).then(result => {
+        if (result.rowCount !== 0) {
+            return result.rows[0];
+        }
+        throw new RangeError();
+    });
+
+    const games = pool.query(
+        `SELECT 
+            games.code, 
+            games.name, 
+            games.end_date < NOW() AS finished,
+            ROUND(100 * (a.balance / games.starting_balance), 1) AS percent_return
+            user_rank,
+            num_players
+        FROM (
+            SELECT
+                user_id,
+                game_code,
+                balance,
+                RANK() OVER(PARTITION BY game_code ORDER BY balance DESC) AS user_rank,
+                COUNT(*) OVER(PARTITION BY game_code) AS num_players
+            FROM (
+                SELECT
+                    user_id
+                    game_code,
+                    SUM(amount) AS balance
+                FROM (
+                    SELECT
+                        user_id,
+                        game_code,
+                        amount,
+                        RANK() OVER (
+                            PARTITION BY user_id, game_code, portfolio
+                            ORDER BY entry_time DESC
+                        ) AS recency
+                    FROM balances
+                    WHERE game_code IN (
+                        SELECT game_code FROM user_games
+                        WHERE user_id = $1 AND joined = TRUE
+                    )
+                )
+                WHERE recency = 1
+                GROUP BY user_id, game_code
+            )
+        ) AS a
+        JOIN games ON games.code = a.game_code
+        WHERE a.user_id = $1
+        ORDER BY games.end_date DESC
+        LIMIT 5`, [userId]
+    ).then(result => result.rows);
+
+    return Promise.all([stats, games]).then(values => ({
+        stats: values[0],
+        recentGames: values[1]
+    }));
+}
+
+module.exports = { signUp, checkLogin, checkUsername, getUserId, getProfileInfo };

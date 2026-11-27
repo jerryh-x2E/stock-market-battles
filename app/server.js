@@ -2,6 +2,7 @@ const express = require("express");
 const cookieParser = require("cookie-parser");
 const env = require("../env.json");
 
+const viewRouter = require("./routes/viewRouter.js");
 const userRouter = require("./routes/userRouter.js");
 const friendshipRouter = require("./routes/friendshipRouter.js");
 const { startPriceUpdater } = require("./services/priceUpdater.js");
@@ -14,6 +15,7 @@ app.use(cookieParser());
 app.use(express.json());
 app.use(express.static("public"));
 
+app.use(viewRouter);
 app.use(userRouter);
 app.use("/api/friendships", friendshipRouter);
 

@@ -13,10 +13,13 @@ function deleteSession(token) {
 
 function getSessionUser(token) {
     return pool.query(
-        "SELECT user_id FROM sessions WHERE token = $1", [token]
+        `SELECT a.user_id, b.username
+        FROM sessions AS a
+        JOIN users AS b ON a.user_id = b.user_id 
+        WHERE token = $1`, [token]
     ).then(result => {
         if (result.rowCount === 1) {
-            return result.rows[0].user_id;
+            return result.rows[0];
         }
         throw new RangeError();
     });

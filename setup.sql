@@ -37,11 +37,11 @@ CREATE TABLE friendships (
 );
 
 CREATE TABLE games (
-    game_code           CHAR(10) NOT NULL,
+    code                CHAR(10) NOT NULL,
     name                VARCHAR(128),
     creation_date       TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
     start_date          TIMESTAMP NOT NULL,
-    duration            INTERVAL NOT NULL,
+    end_date            TIMESTAMP NOT NULL,
     starting_balance    NUMERIC(8, 2) NOT NULL,
     created_by          INT NOT NULL,
 
@@ -60,10 +60,8 @@ CREATE TABLE games (
 
 CREATE TABLE user_games (
     user_id                 INT NOT NULL,
-    game                    CHAR(10) NOT NULL,
+    game_code               CHAR(10) NOT NULL,
     tickers                 VARCHAR(5)[] NOT NULL DEFAULT '{}',
-    portfolio_value_history NUMERIC(15, 2)[] NOT NULL DEFAULT '{}',
-    cash_balance_history    NUMERIC(15, 2)[] NOT NULL DEFAULT '{}',
     joined                  BOOLEAN NOT NULL DEFAULT FALSE,
 
     CONSTRAINT user_games_pk
@@ -74,7 +72,7 @@ CREATE TABLE user_games (
         ON DELETE CASCADE,
 
     CONSTRAINT user_games_game_fk
-        FOREIGN KEY (game) REFERENCES games(game_code)
+        FOREIGN KEY (game_code) REFERENCES games(game_code)
 );
 
 CREATE TABLE sessions (
@@ -91,4 +89,15 @@ CREATE TABLE stock_prices (
 
     CONSTRAINT stock_prices_pk
         PRIMARY KEY (ticker)
+);
+
+CREATE TABLE balances (
+    user_id     INT NOT NULL,
+    game_code   CHAR(10) NOT NULL,
+    entry_time  TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    amount      NUMERIC(15, 4) NOT NULL,
+    portfolio   BOOLEAN NOT NULL,
+
+    CONSTRAINT user_games_fk
+        FOREIGN KEY (user_id, game_code) REFERENCES user_games(user_id, game_code)
 );

@@ -2,6 +2,8 @@ body {
     margin: 0;
     font-family: Inter, Arial, sans-serif;
     background-color: #F7F8FA;
+    display: flex;
+    flex-flow: column nowrap;
 }
 
 button {
@@ -13,17 +15,11 @@ button {
     border: none;
 }
 
-button:hover {
-    background-color: #163B8D;
-}
+button:hover { background-color: #163B8D; }
 
-button:active {
-    background-color: #0D2455;
-}
+button:active { background-color: #0D2455; }
 
-a {
-    text-decoration: none;
-}
+a { text-decoration: none; }
 
 .error {
     color: red;
@@ -42,9 +38,7 @@ a {
     padding: 1.25vh;
 }
 
-#nav > button {
-    padding: 1rem 2rem;
-}
+#nav > button { padding: 1rem 2rem; }
 
 #home {
     height: 28px;
@@ -53,11 +47,86 @@ a {
     text-decoration: none;
 }
 
-#home > h4 {
-    margin: 5px;
-}
+#home > h4 { margin: 5px; }
 
 #home > img {
     aspect-ratio: 1/1;
     height: 100%;
 }
+
+#dropdown {
+    position: relative;
+    display: inline-block;
+}
+
+#nav-user {
+    border-radius: 8px;
+    padding: 1rem;
+    font-weight: 600;
+}
+
+#nav-user:hover {
+    cursor: pointer;
+    background-color: #F1F1F1;
+}
+
+#dropdown-contents {
+    display: none;
+    position: absolute;
+    right: 0;
+}
+
+#dropdown-contents button {
+    background-color: #363636;
+    border-radius: 0;
+    display: block;
+    padding: 1rem;
+    height: 3rem;
+    width: 6rem;
+}
+
+#dropdown-contents button:hover { background-color: #2B2B2B; }
+
+#dropdown:hover #dropdown-contents { display: block; }
+
+#main {
+    display: flex;
+    flex-flow: column nowrap;
+    margin: auto;
+    justify-self: center;
+}
+
+#main > * { margin-bottom: 1.5rem; }
+
+.table-wrapper {
+    width: 100%;
+    padding: 1.5rem;
+    border: 1px solid #E5E7EB;
+    border-radius: 8px;
+    background-color: white;
+}
+
+.table-wrapper > h4 { margin-top: 0; }
+
+table { 
+    width: 100%;
+    border-collapse: collapse;
+}
+
+thead > tr { border-bottom: 1px solid #E5E7EB; }
+tbody > tr { border-bottom: 1px solid #F3F4F6; }
+tbody > tr:last-child { border: none; }
+
+th {
+    font-weight: 400;
+    font-size: smaller;
+    color: #6B7280;
+}
+
+th, td {
+    padding: 0.75em 0;
+    text-align: left;
+}
+
+th:last-child, td:last-child { text-align: right; }
+td:first-child { font-weight: 600; }
