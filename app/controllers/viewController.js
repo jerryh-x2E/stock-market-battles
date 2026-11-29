@@ -25,7 +25,7 @@ function percentChangeToString(percentChange) {
 }
 
 async function viewProfile(req, res) {
-    const username = req.params.username ?? req.sessionUserName;
+    const username = req.params.username ?? req.sessionUser?.name;
     if (!username) return res.sendStatus(404);
     try {
         const id = await getUserId(username);
@@ -58,10 +58,10 @@ async function viewProfile(req, res) {
                             <img src="logo.svg" alt="Logo">
                             <h4>Stock Market Simulator</h4>
                         </a>
-                        ${req.sessionUser ? dropdownMenu(req.sessionUserName) : loginButton}
+                        ${req.sessionUser ? dropdownMenu(req.sessionUser.name) : loginButton}
                     </div>
                     <div id="main">
-                        <h2>${id === req.sessionUser ? "Your" : `${username}'s`} stats</h2>
+                        <h2>${id === req.sessionUser.id ? "Your" : `${username}'s`} stats</h2>
                         <div id="stats-container">
                             <div class="stat-cell">
                                 <small>Games played</small>
@@ -97,10 +97,11 @@ async function viewProfile(req, res) {
             </html>`
         );
     } catch (error) {
+        console.error(error);
         if (error instanceof RangeError) {
             res.sendStatus(404);
         }
-        res.sendStatus(500);
+        res.status(500).send();
     }
 }
 

@@ -9,7 +9,7 @@ const {
 
 async function getFriendships(req, res) {
     try {
-        const rows = getFriends(req.sessionUser);
+        const rows = getFriends(req.sessionUser.id);
         res.status(200).json({ friendships: rows });
     } catch {
         res.status(500).json({ msg: "Database query error" });
@@ -23,10 +23,10 @@ async function addFriend(req, res) {
     }
     try {
         const friendId = await getUserId(req.body.friend);
-        if (req.sessionUser === friendId) {
+        if (req.sessionUser.id === friendId) {
             return res.status(400).json({ msg: "Cannot add self as friend" });
         }
-        const result = await makeFriendRequest(req.sessionUser, friendId);
+        const result = await makeFriendRequest(req.sessionUser.id, friendId);
         res.status(result.code).json({ msg: result.msg });
     } catch (error) {
         if (error instanceof RangeError) {
@@ -43,7 +43,7 @@ async function acceptFriendship(req, res) {
     }
     try {
         const friendId = await getUserId(friend);
-        await acceptFriendRequest(req.sessionUser, friendId);
+        await acceptFriendRequest(req.sessionUser.id, friendId);
     } catch (error) {
         if (error instanceof RangeError) {
             return res.status(404).json({ msg: "Friend request does not exist" });
@@ -59,7 +59,7 @@ async function rejectFriendship(req, res) {
     }
     try {
         const friendId = await getUserId(friend);
-        rejectFriendRequest(req.sessionUser, friendId);
+        rejectFriendRequest(req.sessionUser.id, friendId);
     } catch (error) {
         if (error instanceof RangeError) {
             return res.status(404).json({ msg: "User does not exist" });
@@ -74,7 +74,7 @@ async function findUnfriended(req, res) {
         return res.status(200).json({ users: [] });
     }
     try {
-        const result = await queryUnfriended(req.sessionUser, query);
+        const result = await queryUnfriended(req.sessionUser.id, query);
         res.status(200).json({ users: result });
     } catch {
         res.status(500).json({ msg: "Database query error" });

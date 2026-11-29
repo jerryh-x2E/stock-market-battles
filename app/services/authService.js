@@ -8,15 +8,21 @@ function insertToken(token, userId) {
 }
 
 function deleteSession(token) {
-    return pool.query("DELETE FROM sessions WHERE token = $1", [token]).then(result => undefined);
+    return pool.query("DELETE FROM sessions WHERE token = $1", [token]).then(result => {});
+}
+
+function hasToken(token) {
+    return pool.query(
+        `SELECT 1 FROM sessions WHERE token = $1`, [token]
+    ).then(result => result.rowCount === 1);
 }
 
 function getSessionUser(token) {
     return pool.query(
-        `SELECT a.user_id, b.username
-        FROM sessions AS a
-        JOIN users AS b ON a.user_id = b.user_id 
-        WHERE token = $1`, [token]
+        `SELECT sessions.user_id, users.username
+        FROM sessions
+        JOIN users ON sessions.user_id = users.id 
+        WHERE sessions.token = $1`, [token]
     ).then(result => {
         if (result.rowCount === 1) {
             return result.rows[0];
@@ -25,4 +31,4 @@ function getSessionUser(token) {
     });
 }
 
-module.exports = { insertToken, deleteSession, getSessionUser };
+module.exports = { insertToken, deleteSession, hasToken, getSessionUser };

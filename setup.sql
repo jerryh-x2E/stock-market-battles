@@ -46,13 +46,13 @@ CREATE TABLE games (
     created_by          INT NOT NULL,
 
     CONSTRAINT games_pk
-        PRIMARY KEY (game_code),
+        PRIMARY KEY (code),
 
     CONSTRAINT games_created_by_fk
         FOREIGN KEY (created_by) REFERENCES users(id),
 
     CONSTRAINT games_duration_check
-        CHECK (length IS NULL OR length >= INTERVAL '0'),
+        CHECK (end_date >= start_date),
 
     CONSTRAINT games_starting_balance_check
         CHECK (starting_balance >= 0)
@@ -65,14 +65,14 @@ CREATE TABLE user_games (
     joined                  BOOLEAN NOT NULL DEFAULT FALSE,
 
     CONSTRAINT user_games_pk
-        PRIMARY KEY (user_id, game),
+        PRIMARY KEY (user_id, game_code),
 
     CONSTRAINT user_games_user_fk
         FOREIGN KEY (user_id) REFERENCES users(id)
         ON DELETE CASCADE,
 
     CONSTRAINT user_games_game_fk
-        FOREIGN KEY (game_code) REFERENCES games(game_code)
+        FOREIGN KEY (game_code) REFERENCES games(code)
 );
 
 CREATE TABLE sessions (

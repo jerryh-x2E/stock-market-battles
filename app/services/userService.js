@@ -22,7 +22,7 @@ function signUp(username, password) {
     ).then(result => {
         return { code: 200, msg: "OK" }; 
     }).catch(error => {
-        if (error.code === 23505) { // Unique Constraint Violation
+        if (error.code === "23505") { // Unique Constraint Violation
             return { code: 400, msg: "Player with this username already exists" };
         }
         return { code: 500, msg: "Something went wrong" };
@@ -63,7 +63,7 @@ function getUserId(username) {
 function getProfileInfo(userId) {
     const stats = pool.query(
         `SELECT games_played, games_won, best_return
-        FROM user WHERE id = $1`, [userId]
+        FROM users WHERE id = $1`, [userId]
     ).then(result => {
         if (result.rowCount !== 0) {
             return result.rows[0];
@@ -76,7 +76,7 @@ function getProfileInfo(userId) {
             games.code, 
             games.name, 
             games.end_date < NOW() AS finished,
-            ROUND(100 * (a.balance / games.starting_balance), 1) AS percent_return
+            ROUND(100 * (a.balance / games.starting_balance), 1) AS percent_return,
             user_rank,
             num_players
         FROM (
@@ -88,7 +88,7 @@ function getProfileInfo(userId) {
                 COUNT(*) OVER(PARTITION BY game_code) AS num_players
             FROM (
                 SELECT
-                    user_id
+                    user_id,
                     game_code,
                     SUM(amount) AS balance
                 FROM (
@@ -114,7 +114,9 @@ function getProfileInfo(userId) {
         WHERE a.user_id = $1
         ORDER BY games.end_date DESC
         LIMIT 5`, [userId]
-    ).then(result => result.rows);
+    ).then(result => result.rows).catch(error => {
+        console.error(error);   
+    });
 
     return Promise.all([stats, games]).then(values => ({
         stats: values[0],
