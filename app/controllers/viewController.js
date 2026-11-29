@@ -49,13 +49,13 @@ async function viewProfile(req, res) {
                 <head>
                     <meta charset="utf-8">
                     <title>Friends</title>
-                    <link rel="stylesheet" href="styles/styles.css">
-                    <link rel="stylesheet" href="styles/profile.css">
+                    <link rel="stylesheet" href="/styles/styles.css">
+                    <link rel="stylesheet" href="/styles/profile.css">
                 </head>
                 <body>
                     <div id="nav">
                         <a id="home" href="/">
-                            <img src="logo.svg" alt="Logo">
+                            <img src="/logo.svg" alt="Logo">
                             <h4>Stock Market Simulator</h4>
                         </a>
                         ${req.sessionUser ? dropdownMenu(req.sessionUser.name) : loginButton}
@@ -92,7 +92,7 @@ async function viewProfile(req, res) {
                             </table>
                         </div>
                     </div>
-                    <script src="scripts/nav.js"></script>
+                    <script src="/scripts/nav.js"></script>
                 </body>
             </html>`
         );

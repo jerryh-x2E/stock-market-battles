@@ -33,7 +33,7 @@ a { text-decoration: none; }
     display: flex;
     justify-content: space-between;
     align-items: center;
-    border-bottom: 2px solid black;
+    border-bottom: 1.5px solid black;
     height: 6vh;
     padding: 1.25vh;
 }

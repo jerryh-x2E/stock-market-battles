@@ -18,6 +18,8 @@ btn.addEventListener("click", event => {
             response.json().then(body => {
                 loginError.textContent = body.msg;
             });
+        } else {
+            window.location.href = "/dashboard.html";
         }
     }).catch(error => {
         loginError.textContent = "Something went wrong";

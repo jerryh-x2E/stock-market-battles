@@ -75,7 +75,7 @@ submitBtn.addEventListener("click", event => {
                 loginError.textContent = body.msg;
             });
         } else {
-            window.location.href = "login.html";
+            window.location.href = "/login.html";
         }
     }).catch(error => {
         loginError.textContent = "Something went wrong";
