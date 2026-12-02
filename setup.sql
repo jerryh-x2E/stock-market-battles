@@ -62,10 +62,15 @@ CREATE TABLE user_games (
     user_id                 INT NOT NULL,
     game_code               CHAR(10) NOT NULL,
     tickers                 VARCHAR(5)[] NOT NULL DEFAULT '{}',
+    shares                  INT[] NOT NULL DEFAULT '{}',
+    cash                    NUMERIC(15, 2) NOT NULL DEFAULT 0,
     joined                  BOOLEAN NOT NULL DEFAULT FALSE,
 
     CONSTRAINT user_games_pk
         PRIMARY KEY (user_id, game_code),
+
+    CONSTRAINT user_games_shares_match_tickers
+    CHECK (cardinality(tickers) = cardinality(shares)),
 
     CONSTRAINT user_games_user_fk
         FOREIGN KEY (user_id) REFERENCES users(id)
