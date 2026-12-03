@@ -1,7 +1,5 @@
 const { buyStock, sellStock } = require("../services/trades.js");
 
-tradeRouter.use(authMiddleware);
-
 function buy(req, res) {
     const { ticker, shares } = req.body ?? {};
     buyStock(req.sessionUser.id, req.params.code, ticker, Number(shares))

@@ -1,4 +1,4 @@
-const { create, join } = require("../controllers/gameController.js");
+const { createGame, joinGame } = require("../services/gameService.js");
 
 function create(req, res) {
     const { name, startDate, endDate, startingBalance } = req.body ?? {};
