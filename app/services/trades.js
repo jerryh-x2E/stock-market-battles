@@ -1,4 +1,5 @@
 const pool = require("../db.js");
+const { marketIsOpen } = require("./priceUpdater.js");  
 
 function spend(userId, game, amount) {
     return pool.query(
@@ -107,7 +108,9 @@ function buyStock(userId, game, ticker, shares) {
         return Promise.resolve(error);
     }
     ticker = ticker.toUpperCase();
- 
+    if (!marketIsOpen()) {
+        return Promise.resolve({ code: 400, msg: "The market is closed. Trading opens 9:30 AM–4:00 PM ET on weekdays" });
+    }
     return inRunningGame(userId, game).then(playing => {
         if (!playing) {
             return { code: 404, msg: "You're not in this game, or it isn't running" };
@@ -145,6 +148,9 @@ function sellStock(userId, game, ticker, shares) {
         return Promise.resolve(error);
     }
     ticker = ticker.toUpperCase();
+    if (!marketIsOpen()) {
+        return Promise.resolve({ code: 400, msg: "The market is closed. Trading opens 9:30 AM–4:00 PM ET on weekdays" });
+    }
  
     return inRunningGame(userId, game).then(playing => {
         if (!playing) {
