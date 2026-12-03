@@ -130,6 +130,42 @@ function getStandings(userId, code) {
         return { code: 500, msg: "An error occurred" };
     });
 }
+
+function getMyGames(userId, username) {
+    return pool.query(
+        `SELECT g.code, g.name, g.start_date, g.end_date,
+                CASE WHEN NOW() < g.start_date THEN 'upcoming'
+                     WHEN NOW() < g.end_date THEN 'running'
+                     ELSE 'ended' END AS status,
+                (SELECT COUNT(*) FROM user_games p
+                 WHERE p.game_code = g.code AND p.joined = TRUE) AS players
+         FROM user_games ug
+         JOIN games g ON g.code = ug.game_code
+         WHERE ug.user_id = $1 AND ug.joined = TRUE
+         ORDER BY CASE WHEN NOW() < g.start_date THEN 2
+                       WHEN NOW() < g.end_date THEN 1
+                       ELSE 3 END,
+                  g.end_date`,
+        [userId]
+    ).then(result => {
+        return Promise.all(result.rows.map(game => {
+            const code = game.code.trim();
+            return getStandings(userId, code).then(standings => {
+                const me = (standings.standings || []).find(s => s.username === username);
+                return {
+                    code: code,
+                    name: game.name,
+                    status: game.status,
+                    startDate: game.start_date,
+                    endDate: game.end_date,
+                    players: Number(game.players),
+                    rank: me ? me.rank : null,
+                    total: me ? me.total : null
+                };
+            });
+        }));
+    });
+}
  
-module.exports = { createGame, joinGame, getStandings };
+module.exports = { createGame, joinGame, getStandings, getMyGames };
 
