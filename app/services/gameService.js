@@ -81,5 +81,55 @@ function createGame(userId, name, startDate, endDate, startingBalance) {
         return { code: 500, msg: "An error occurred" };
     });
 }
+
+function getStandings(userId, code) {
+    code = String(code || "").trim().toUpperCase();
+    return pool.query(
+        `SELECT name, end_date,
+                CASE WHEN NOW() < start_date THEN 'upcoming'
+                     WHEN NOW() < end_date THEN 'running'
+                     ELSE 'ended' END AS status
+         FROM games WHERE code = $1`,
+        [code]
+    ).then(gameResult => {
+        if (gameResult.rowCount === 0) {
+            return { code: 404, msg: "No game with that code" };
+        }
+        const game = gameResult.rows[0];
+        return pool.query( //gets users from the specific and orders them by end prices
+            `SELECT ug.user_id, users.username, ug.cash + COALESCE(SUM(u.s * sp.price), 0) AS total
+             FROM user_games ug
+             JOIN users ON users.id = ug.user_id
+             LEFT JOIN LATERAL unnest(ug.tickers, ug.shares) AS u(t, s) ON TRUE
+             LEFT JOIN stock_prices sp ON sp.ticker = u.t
+             WHERE ug.game_code = $1 AND ug.joined = TRUE
+             GROUP BY ug.user_id, users.username, ug.cash
+             ORDER BY total DESC`,
+            [code]
+        ).then(result => {
+            if (!result.rows.some(row => row.user_id === userId)) {
+                return { code: 403, msg: "You haven't joined this game" };
+            } // prevents calls from outside of the browser
+            const totals = result.rows.map(row => Math.round(Number(row.total) * 100) / 100); // to round off ties to a cent
+            const standings = result.rows.map((row, i) => ({
+                rank: totals.filter(t => t > totals[i]).length + 1, //allow ties
+                username: row.username,
+                total: totals[i]
+            }));
+
+            return {
+                code: 200,
+                name: game.name,
+                status: game.status,
+                endDate: game.end_date,
+                winner: game.status === "ended" ? standings.filter(s => s.rank === 1).map(s => s.username).join(" and ") : null,
+                standings: standings
+            };
+        });
+    }).catch(() => {
+        return { code: 500, msg: "An error occurred" };
+    });
+}
  
-module.exports = { createGame, joinGame };
+module.exports = { createGame, joinGame, getStandings };
+
