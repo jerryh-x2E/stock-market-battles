@@ -46,7 +46,7 @@ Wait 2 second
 6loops
 */
 const OPEN_DELAY = 2000;
-const CLOSED_DELAY = 60000; //
+const CLOSED_DELAY = 60000;
 const ERROR_DELAY = 30000; //wait after failed call
 const LIMIT_DELAY = 60000; //limit
 

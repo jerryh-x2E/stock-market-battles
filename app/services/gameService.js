@@ -243,12 +243,73 @@ async function rejectInvite(userId, gameCode) {
     );
 }
 
+function getPortfolio(userId, code) {
+    code = String(code || "").trim().toUpperCase();
+    return pool.query(
+        `SELECT ug.cash, g.starting_balance, g.start_date,
+                u.t AS ticker, u.s AS shares, sp.price, sp.prev_close
+         FROM user_games ug
+         JOIN games g ON g.code = ug.game_code
+         LEFT JOIN LATERAL unnest(ug.tickers, ug.shares) WITH ORDINALITY AS u(t, s, n) ON TRUE
+         LEFT JOIN stock_prices sp ON sp.ticker = u.t
+         WHERE ug.user_id = $1 AND ug.game_code = $2 AND ug.joined = TRUE
+         ORDER BY u.n`,
+        [userId, code]
+    ).then(result => {
+        if (result.rowCount === 0) {
+            return null;
+        }
+        const first = result.rows[0];
+        const holdings = result.rows
+            .filter(row => row.ticker !== null)
+            .map(row => {
+                let price = 0;
+                if (row.price !== null) {
+                    price = Number(row.price);
+                }
+                let change = null;
+                if (row.prev_close !== null && Number(row.prev_close) !== 0) {
+                    const prevClose = Number(row.prev_close);
+                    change = (price - prevClose) / prevClose * 100;
+                }
+                return {
+                    ticker: row.ticker,
+                    shares: row.shares,
+                    price: price,
+                    value: Math.round(row.shares * price * 100) / 100,
+                    change: change
+                };
+            });
+        const cash = Number(first.cash);
+        const stocksValue = Math.round(holdings.reduce((sum, h) => sum + h.value, 0) * 100) / 100;
+        return {
+            cash: cash,
+            stocksValue: stocksValue,
+            total: Math.round((cash + stocksValue) * 100) / 100,
+            startingBalance: Number(first.starting_balance),
+            startDate: first.start_date,
+            holdings: holdings
+        };
+    });
+}
+
+function getPrices() {
+    return pool.query(
+        "SELECT ticker, price, prev_close FROM stock_prices ORDER BY ticker"
+    ).then(result => result.rows.map(row => ({
+        ticker: row.ticker,
+        price: Number(row.price)
+    })));
+}
+ 
 module.exports = {
     getUserGames,
     getRankAndBalance,
     getStandings,
-    createGame, 
-    inviteFriend, 
-    acceptInvite, 
-    rejectInvite 
+    createGame,
+    inviteFriend,
+    acceptInvite,
+    rejectInvite,
+    getPortfolio, 
+    getPrices
 };

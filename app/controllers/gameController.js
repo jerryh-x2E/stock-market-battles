@@ -4,7 +4,8 @@ const {
     createGame, 
     inviteFriend,
     rejectInvite,
-    acceptInvite
+    acceptInvite,
+    getStandings
 } = require("../services/gameService.js");
 
 async function getJoinedGamesHandler(req, res) {
@@ -78,11 +79,17 @@ async function createGameHandler(req, res) {
     res.status(code).json({ msg: msg });
 }
 
+function standings(req, res) {
+    getStandings(req.sessionUser.id, req.params.code)
+        .then(result => { res.status(result.code).json(result); });
+}
+ 
 module.exports = {
     getJoinedGamesHandler,
     getActiveInvitesHandler,
     getPlayerInfoHandler,
     rejectInviteHandler,
     acceptInviteHandler,
-    createGameHandler
+    createGameHandler,
+    standings
 };

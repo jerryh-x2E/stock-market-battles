@@ -1,0 +1,128 @@
+#game {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: 1.5rem;
+    padding: 1.5rem;
+}
+
+#players {
+    flex: 1 1 200px;
+}
+
+#center {
+    flex: 3 1 480px;
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+}
+
+#trade-form {
+    flex: 1 1 280px;
+}
+
+.panel {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    padding: 1.25rem;
+    background-color: white;
+    border: 1px solid #E5E7EB;
+    border-radius: 12px;
+}
+
+.muted {
+    color: #6B7280;
+}
+
+/* Leaderboard */
+.player {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.5rem;
+    border-radius: 8px;
+}
+
+.player.you {
+    background-color: #EFF6FF;
+}
+
+.avatar {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background-color: #DBEAFE;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+#stats {
+    display: flex;
+    gap: 1rem;
+}
+
+.stat {
+    flex: 1;
+    padding: 1rem;
+    background-color: white;
+    border: 1px solid #E5E7EB;
+    border-radius: 12px;
+}
+
+.change.up {
+    color: #15803D;
+}
+
+.change.down {
+    color: #B91C1C;
+}
+
+.banner {
+    padding: 1rem;
+    border-radius: 12px;
+    background-color: #FEF3C7;
+}
+
+.sell-row {
+    padding: 0.4rem 0.9rem;
+    background-color: white;
+    color: #B91C1C;
+    border: 1px solid #FCA5A5;
+}
+
+#trade-form select,
+#trade-form input {
+    padding: 0.75rem;
+    border: 1px solid #D1D5DB;
+    border-radius: 8px;
+}
+
+.buttons {
+    display: flex;
+    gap: 0.5rem;
+}
+
+.buttons button {
+    flex: 1;
+    padding: 0.75rem;
+}
+
+.buttons .sell {
+    background-color: #B91C1C;
+}
+
+.table-wrapper,
+.panel {
+    box-sizing: border-box;
+}
+
+#center {
+    min-width: 0;
+}
+
+.line {
+    display: flex;
+    justify-content: space-between;
+}

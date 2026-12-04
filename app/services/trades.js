@@ -1,17 +1,18 @@
 const pool = require("../db.js");
+const { marketIsOpen } = require("./priceUpdater.js");  
 
 function spend(userId, game, amount) {
     return pool.query(
         `UPDATE user_games
-         SET balance = balance - $1
-         WHERE user_id = $2 AND game = $3 AND balance >= $1
-         RETURNING balance`,
+         SET cash = cash - $1
+         WHERE user_id = $2 AND game_code = $3 AND cash >= $1
+         RETURNING cash`,
         [amount, userId, game]
     ).then(result => {
         if (result.rowCount === 0) {
             return { code: 400, msg: "Not enough cash" };
         }
-        return { code: 200, msg: "OK", balance: Number(result.rows[0].balance) };
+        return { code: 200, msg: "OK", cash: Number(result.rows[0].cash) };
     }).catch(() => {
         return { code: 500, msg: "An error occurred" };
     });
@@ -20,15 +21,15 @@ function spend(userId, game, amount) {
 function recieve(userId, game, amount) {
     return pool.query(
         `UPDATE user_games
-         SET balance = balance + $1
-         WHERE user_id = $2 AND game = $3
-         RETURNING balance`,
+         SET cash = cash + $1
+         WHERE user_id = $2 AND game_code = $3
+         RETURNING cash`,
         [amount, userId, game]
     ).then(result => {
         if (result.rowCount === 0) {
             return { code: 404, msg: "Player not in this game" };
         }
-        return { code: 200, msg: "OK", balance: Number(result.rows[0].balance) };
+        return { code: 200, msg: "OK", cash: Number(result.rows[0].cash) };
     }).catch(() => {
         return { code: 500, msg: "An error occurred" };
     });
@@ -50,9 +51,9 @@ function inRunningGame(userId, game) {
     return pool.query(
         `SELECT 1
          FROM user_games ug
-         JOIN games g ON g.game_code = ug.game
-         WHERE ug.user_id = $1 AND ug.game = $2 AND ug.joined = TRUE
-           AND g.start_date <= NOW() AND NOW() < g.start_date + g.length`,
+         JOIN games g ON g.code = ug.game_code
+         WHERE ug.user_id = $1 AND ug.game_code = $2 AND ug.joined = TRUE
+           AND g.start_date <= NOW() AND NOW() < g.end_date`,
         [userId, game]
     ).then(result => result.rowCount === 1);
 }
@@ -61,16 +62,16 @@ function addShares(userId, game, ticker, shares) {
     return pool.query(
         `UPDATE user_games
          SET tickers = CASE
-                 WHEN $3::varchar = ANY(COALESCE(tickers, '{}')) THEN tickers
-                 ELSE array_append(COALESCE(tickers, '{}'), $3::varchar)
+                 WHEN $3::varchar = ANY(tickers) THEN tickers
+                 ELSE array_append(tickers, $3::varchar)
              END,
-             balances = CASE
-                 WHEN $3::varchar = ANY(COALESCE(tickers, '{}')) THEN
-                     (SELECT array_agg(CASE WHEN t = $3 THEN b + $4 ELSE b END ORDER BY n)
-                      FROM unnest(tickers, balances) WITH ORDINALITY AS u(t, b, n))
-                 ELSE array_append(COALESCE(balances, '{}'), $4::numeric)
+             shares = CASE
+                 WHEN $3::varchar = ANY(tickers) THEN
+                    (SELECT array_agg(CASE WHEN t = $3 THEN s + $4 ELSE s END ORDER BY n)
+                      FROM unnest(tickers, shares) WITH ORDINALITY AS u(t, s, n))
+                 ELSE array_append(shares, $4::int)
              END
-         WHERE user_id = $1 AND game = $2`,
+         WHERE user_id = $1 AND game_code = $2`,
         [userId, game, ticker, shares]
     ).then(result => result.rowCount === 1);
 }
@@ -79,13 +80,13 @@ function removeShares(userId, game, ticker, shares) {
     return pool.query(
         `UPDATE user_games
          SET tickers = (SELECT COALESCE(array_agg(t ORDER BY n), '{}')
-                        FROM unnest(tickers, balances) WITH ORDINALITY AS u(t, b, n)
+                        FROM unnest(tickers, shares) WITH ORDINALITY AS u(t, b, n)
                         WHERE NOT (t = $3 AND b = $4)),
-             balances = (SELECT COALESCE(array_agg(CASE WHEN t = $3 THEN b - $4 ELSE b END ORDER BY n), '{}')
-                         FROM unnest(tickers, balances) WITH ORDINALITY AS u(t, b, n)
+             shares = (SELECT COALESCE(array_agg(CASE WHEN t = $3 THEN b - $4 ELSE b END ORDER BY n), '{}')
+                         FROM unnest(tickers, shares) WITH ORDINALITY AS u(t, b, n)
                          WHERE NOT (t = $3 AND b = $4))
-         WHERE user_id = $1 AND game = $2
-           AND EXISTS (SELECT 1 FROM unnest(tickers, balances) AS u(t, b)
+         WHERE user_id = $1 AND game_code = $2
+           AND EXISTS (SELECT 1 FROM unnest(tickers, shares) AS u(t, b)
                        WHERE t = $3 AND b >= $4)`,
         [userId, game, ticker, shares]
     ).then(result => result.rowCount === 1);
@@ -107,7 +108,9 @@ function buyStock(userId, game, ticker, shares) {
         return Promise.resolve(error);
     }
     ticker = ticker.toUpperCase();
- 
+    if (!marketIsOpen()) {
+        return Promise.resolve({ code: 400, msg: "The market is closed. Trading opens 9:30 AM–4:00 PM ET on weekdays" });
+    }
     return inRunningGame(userId, game).then(playing => {
         if (!playing) {
             return { code: 404, msg: "You're not in this game, or it isn't running" };
@@ -129,7 +132,8 @@ function buyStock(userId, game, ticker, shares) {
                             return { code: 500, msg: "An error occurred" };
                         });
                     }
-                    return { code: 200, msg: `Bought ${shares} ${ticker} at $${price.toFixed(2)}`, balance: paid.balance };
+                    const result = { code: 200, msg: `Bought ${shares} ${ticker} at $${price.toFixed(2)}`, cash: paid.cash };
+                    return logBalances(userId, game).catch(() => {}).then(() => result);
                 });
             });
         });
@@ -137,13 +141,16 @@ function buyStock(userId, game, ticker, shares) {
         return { code: 500, msg: "An error occurred" };
     });
 }
- 
+
 function sellStock(userId, game, ticker, shares) {
     const error = checkInput(ticker, shares);
     if (error) {
         return Promise.resolve(error);
     }
     ticker = ticker.toUpperCase();
+    if (!marketIsOpen()) {
+        return Promise.resolve({ code: 400, msg: "The market is closed. Trading opens 9:30 AM–4:00 PM ET on weekdays" });
+    }
  
     return inRunningGame(userId, game).then(playing => {
         if (!playing) {
@@ -163,7 +170,8 @@ function sellStock(userId, game, ticker, shares) {
                     if (got.code !== 200) {
                         return got;
                     }
-                    return { code: 200, msg: `Sold ${shares} ${ticker} at $${price.toFixed(2)}`, balance: got.balance };
+                    const result = { code: 200, msg: `Sold ${shares} ${ticker} at $${price.toFixed(2)}`, cash: got.cash };
+                    return logBalances(userId, game).catch(() => {}).then(() => result);
                 });
             });
         });
@@ -171,5 +179,24 @@ function sellStock(userId, game, ticker, shares) {
         return { code: 500, msg: "An error occurred" };
     });
 }
- 
-module.exports = { spend, recieve, buyStock, sellStock };
+
+function logBalances(userId, game) {
+    return pool.query(
+        `INSERT INTO balances (user_id, game_code, amount, portfolio)
+         SELECT user_id, game_code, cash, FALSE
+         FROM user_games
+         WHERE user_id = $1 AND game_code = $2
+
+         UNION ALL
+
+         SELECT ug.user_id, ug.game_code, COALESCE(SUM(u.s * sp.price), 0), TRUE
+         FROM user_games ug
+         LEFT JOIN LATERAL unnest(ug.tickers, ug.shares) AS u(t, s) ON TRUE
+         LEFT JOIN stock_prices sp ON sp.ticker = u.t
+         WHERE ug.user_id = $1 AND ug.game_code = $2
+         GROUP BY ug.user_id, ug.game_code`,
+        [userId, game]
+    ).then(result => result.rowCount === 2);
+}
+
+module.exports = { spend, recieve, buyStock, sellStock, logBalances };
