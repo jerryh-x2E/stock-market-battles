@@ -54,7 +54,6 @@ async function getRankAndBalance(userId, gameCode) {
 }
 
 function getStandings(userId, gameCode) {
-    gameCode = String(gameCode || "").trim().toUpperCase();
     return pool.query(
         `SELECT name, end_date,
                 CASE WHEN NOW() < start_date THEN 'upcoming'
@@ -97,7 +96,8 @@ function getStandings(userId, gameCode) {
                 standings: standings
             };
         });
-    }).catch(() => {
+    }).catch(error => {
+        console.error(error);
         return { code: 500, msg: "An error occurred" };
     });
 }
@@ -133,11 +133,6 @@ async function startGame(gameCode) {
 
     if (result.rowCount > 1) {
         pool.query(`DELETE FROM user_games WHERE game_code = $1 AND joined = FALSE`, [gameCode]);
-        pool.query(
-            `UPDATE user_games 
-            SET cash = (SELECT starting_balance FROM games WHERE code = $1)
-            WHERE game_code = $1`, [gameCode]
-        );
     } else {
         pool.query(`DELETE FROM games WHERE code = $1`, gameCode);
     }
@@ -188,8 +183,8 @@ async function createGame(creator, startDate, endDate, startingBalance, name) {
             startGame(gameCode);
         }, startDateObj - new Date());
         pool.query(
-            `INSERT INTO user_games (user_id, game_code, joined)
-            VALUES ($1, $2, TRUE)`, [creator, gameCode]
+            `INSERT INTO user_games (user_id, game_code, joined, cash)
+            VALUES ($1, $2, TRUE, $3)`, [creator, gameCode, startingBalance]
         );
         return { code: 200, msg: "OK" };
     } catch (error) {
@@ -229,22 +224,24 @@ async function inviteFriend(userId, gameCode, friendId) {
     }
 }
 
-async function acceptInvite(userId, gameCode) {
-    await pool.query(
-        "UPDATE user_games SET joined = TRUE WHERE user_id = $1 AND game_code = $2", 
+function acceptInvite(userId, gameCode) {
+    pool.query(
+        `UPDATE user_games
+        SET joined = TRUE,
+        cash = (SELECT starting_balance FROM games WHERE code = $2)
+        WHERE user_id = $1 AND game_code = $2`, 
         [userId, gameCode]
     );
 }
 
-async function rejectInvite(userId, gameCode) {
-    await pool.query(
+function rejectInvite(userId, gameCode) {
+    pool.query(
         "DELETE FROM user_games WHERE user_id = $1 AND game_code = $2", 
         [userId, gameCode]
     );
 }
 
 function getPortfolio(userId, code) {
-    code = String(code || "").trim().toUpperCase();
     return pool.query(
         `SELECT ug.cash, g.starting_balance, g.start_date,
                 u.t AS ticker, u.s AS shares, sp.price, sp.prev_close

@@ -96,14 +96,3 @@ CREATE TABLE stock_prices (
     CONSTRAINT stock_prices_pk
         PRIMARY KEY (ticker)
 );
-
-CREATE TABLE balances (
-    user_id     INT NOT NULL,
-    game_code   CHAR(10) NOT NULL,
-    entry_time  TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    amount      NUMERIC(15, 4) NOT NULL,
-    portfolio   BOOLEAN NOT NULL,
-
-    CONSTRAINT user_games_fk
-        FOREIGN KEY (user_id, game_code) REFERENCES user_games(user_id, game_code)
-);

@@ -37,24 +37,16 @@ async function getPlayerInfoHandler(req, res) {
     }
 }
 
-async function rejectInviteHandler(req, res) {
+function rejectInviteHandler(req, res) {
     const { gameCode } = req.params;
-    try {
-        await rejectInvite(req.sessionUser.id, gameCode);
-        res.status(200).send();
-    } catch {
-        res.status(500).json({ msg: "Something went wrong" });
-    }
+    rejectInvite(req.sessionUser.id, gameCode);
+    res.status(200).send();
 }
 
-async function acceptInviteHandler(req, res) {
+function acceptInviteHandler(req, res) {
     const { gameCode } = req.params;
-    try {
-        await acceptInvite(req.sessionUser.id, gameCode);
-        res.status(200).send();
-    } catch {
-        res.status(500).json({ msg: "Something went wrong" });
-    }
+    acceptInvite(req.sessionUser.id, gameCode);
+    res.status(200).send();
 }
 
 async function createGameHandler(req, res) {
@@ -62,19 +54,15 @@ async function createGameHandler(req, res) {
     if (!startDate) {
         return res.status(400).json({ msg: "You must provide a start date" });
     }
-
     if (!endDate) {
         return res.status(400).json({ msg: "You must provide an end date" });
     }
-
     if (!startingCash) {
         return res.status(400).json({ msg: "You must provide a starting cash balance" });
     }
-
     if (isNaN(Number(startingCash)) || Number(startingCash) < 0) {
         return res.status(400).json({ msg: "Starting balance must be a positive number" });
     }
-
     const { code, msg } = await createGame(req.sessionUser.id, startDate, endDate, Number(startingCash), name);
     res.status(code).json({ msg: msg });
 }
