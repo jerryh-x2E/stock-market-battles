@@ -36,7 +36,7 @@ function percentChangeToString(percentChange) {
 
 async function viewProfile(req, res) {
     const username = req.params.username ?? req.sessionUser?.name;
-    if (!username) return res.sendStatus(404);
+    if (!username) return res.redirect("/");
     try {
         const id = await getUserId(username);
         const { stats, recentGames } = await getProfileInfo(id);

@@ -21,10 +21,13 @@ submitBtn.disabled = true;
 
 usernameInput.addEventListener("input", event => {
     const usernameLength = usernameInput.value.length;
+    const illegal = /[^a-zA-Z0-9_-]/
     if (usernameLength < 3) {
         usernameError.textContent = "Username must be at least 3 characters long";
     } else if (usernameLength > 24) {
         usernameError.textContent = "Username must be at most 24 characters long"
+    } else if (illegal.test(usernameInput.value)) {
+        usernameError.textContent = "Username must contain only letters, numbers, hyphens (-), and underscores(_)";
     } else {
         usernameError.textContent = "";
     }

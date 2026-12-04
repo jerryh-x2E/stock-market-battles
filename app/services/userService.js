@@ -9,6 +9,15 @@ function signUp(username, password) {
             msg: "Username must be between 3 and 24 characters long" 
         });
     }
+
+    const illegal = /[^a-zA-Z0-9_-]/
+    if (illegal.test(username)) {
+        return Promise.resolve({
+            code: 400,
+            msg: "Username contains illegal characters"
+        });
+    }
+
     if (password.length < 6) {
         return Promise.resolve({
             code: 400,
