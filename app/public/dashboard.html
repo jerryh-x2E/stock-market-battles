@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html>
+    <head>
+        <meta charset="utf-8">
+        <title>Dashboard</title>
+        <link rel="stylesheet" href="/styles/styles.css">
+        <link rel="stylesheet" href="/styles/dashboard.css">
+    </head>
+    <body>
+        <div id="nav">
+            <a id="home" href="/">
+                <img src="/logo.svg" alt="Logo">
+                <h4>Stock Market Simulator</h4>
+            </a>
+            <div id="dropdown">
+                <div id="nav-user"></div>
+                <div id="dropdown-contents">
+                    <button id="profile-link">Profile</button>
+                    <button id="friends-link">Friends</button>
+                    <button id="logout">Log Out</button>
+                </div>
+            </div>
+        </div>
+        <div id="main">
+            <div id="games-joined">
+                <h2>Current games</h2>
+                <div class="game-card-list" id="joined-list">
+                    <!-- <div class="game card">
+                        <div class="title card-row">
+                            <a href="/">Friends league</a>
+                            <div class="active">Active</div>
+                        </div>
+                        <small class="light">Ends Nov 7 · 4 players</small>
+                        <small>You're #2 · $11,440</small>
+                    </div> -->
+                </div>
+            </div>
+            <div id="games-invited">
+                <h2>Invites</h2>
+                <div class="game-card-list" id="invite-list">
+                    <!--
+                    <div class="game card">
+                        <div class="title card-row">
+                            <a href="/">October Cup</a>
+                        </div>
+                        <div class="footer card-row">
+                            <small class="light">Starts Dec 1 · 4 players</small>
+                            <div class="button-pair">
+                                <button class="accept">Accept</button>
+                                <button class="decline">Decline</button>
+                            </div>
+                        </div>
+                    </div>
+                    -->
+                </div>
+            </div>
+            <div id="create" class="card">
+                <h3>Create a game</h3>
+                <div class="error" id="create-error"></div>
+                <div id="game-name" class="field">
+                    <label for="name">Game name</label>
+                    <input
+                        type="text" 
+                        id="name"
+                        placeholder="Enter a name for your game (optional)"
+                        maxlength="128"
+                    />
+                </div>
+                <div id="dates">
+                    <div id="start" class="field">
+                        <label for="start-date">Start date</label>
+                        <input type="date" id="start-date">
+                    </div>
+                    <div id="end" class="field">
+                        <label for="end-date">End date</label>
+                        <input type="date" id="end-date">
+                    </div>
+                </div>
+                <div id="starting-cash" class="field">
+                    <label for="starting-balance">Starting cash (USD)</label>
+                    <input 
+                        type="number" 
+                        id="starting-balance" 
+                        placeholder="e.g., 10000"
+                        required
+                    />
+                </div>
+                <button id="create-game">Create Game</button>
+            </div>
+        </div>
+        <script src="/scripts/nav.js"></script>
+        <script src="/scripts/dashboard.js"></script>
+    </body>
+</html>

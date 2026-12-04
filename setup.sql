@@ -40,8 +40,8 @@ CREATE TABLE games (
     code                CHAR(10) NOT NULL,
     name                VARCHAR(128),
     creation_date       TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    start_date          TIMESTAMP NOT NULL,
-    end_date            TIMESTAMP NOT NULL,
+    start_date          TIMESTAMPTZ NOT NULL,
+    end_date            TIMESTAMPTZ NOT NULL,
     starting_balance    NUMERIC(8, 2) NOT NULL,
     created_by          INT NOT NULL,
 
@@ -73,6 +73,7 @@ CREATE TABLE user_games (
 
     CONSTRAINT user_games_game_fk
         FOREIGN KEY (game_code) REFERENCES games(code)
+        ON DELETE CASCADE
 );
 
 CREATE TABLE sessions (

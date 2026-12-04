@@ -5,7 +5,7 @@ p {
     margin: 0;
 }
 
-#card {
+#main-card {
     display: flex;
     flex-flow: column nowrap;
     background-color: white;
@@ -15,12 +15,12 @@ p {
     margin: auto;
 }
 
-#card > button {
+#main-card > button {
     padding: 1rem;
     margin: 1rem 0;
 }
 
-#card-header > h2 {
+#main-card-header > h2 {
     margin-top: 0;
     margin-bottom: 0.5rem;
 }
@@ -33,16 +33,8 @@ p {
     margin-bottom: 1rem;
 }
 
-.field {
-    display: flex;
-    flex-flow: column nowrap;
-}
-
 input {
-    padding: 0.8rem;
     margin-top: 0.6rem;
-    border-radius: 0.6rem;
-    border: 1.5px solid #D1D5DB;
 }
 
 #redirect {

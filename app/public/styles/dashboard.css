@@ -1,0 +1,74 @@
+#main { width: 100%; }
+
+#games-joined, #games-invited { padding: 1.5rem 1.5rem 0; }
+#games-invited { margin-bottom: 1.5rem; }
+
+h2 { margin: 0; }
+
+p { margin: 0.5rem 0; }
+
+.game-card-list {
+    display: flex;
+    flex-flow: column nowrap;
+    max-height: 16rem;
+    overflow-y: auto;
+}
+
+.game {
+    padding: 1rem;
+    margin-top: 0.5rem;
+    width: 95%;
+    justify-self: left;
+    display: flex;
+    flex-flow: column nowrap;
+}
+.game > small:not(small:last-child) { margin-bottom: 0.5em; }
+
+.card-row {
+    display: flex;
+    justify-content: space-between;
+}
+.card-row > small { align-self: flex-end; }
+
+.title * { font-weight: 600; }
+.title > a:visited { color:black; }
+.title > a:hover { text-decoration: underline; }
+
+.footer { justify-self: flex-end; }
+.footer > * { padding-top: 0.8rem; }
+
+.active, .waiting {
+    border-radius: 1rem;
+    padding: 0.4rem 0.8rem;
+    font-size: 0.85rem;
+}
+.active {
+    background-color: #DCFCE7;
+    color: #166534;
+}
+.waiting {
+    background-color: #FEF3C7;
+    color: #92400E;
+}
+
+.button-pair { display: inline-flex; }
+.button-pair > button {
+    font-size: smaller;
+    width: 5em;
+    padding: 0.4em 0;
+}
+.button-pair > button:first-child { margin-right: 0.375em; }
+.accept { background-color: #15803D; }
+.decline { background-color: #B91C1C; }
+
+#create { padding: 1rem; }
+#create > h3 { margin: 0; }
+
+.field { margin: 0.5rem 0; }
+label { font-size: small; font-weight: 500; }
+input { margin: 0.25rem 0; }
+
+#create-game { padding: 1rem 5rem; }
+
+#dates { display: flex; }
+#dates > * { flex: 1; }

@@ -63,20 +63,20 @@ async function viewProfile(req, res) {
                     <div id="main">
                         <h2>${id === req.sessionUser.id ? "Your" : `${username}'s`} stats</h2>
                         <div id="stats-container">
-                            <div class="stat-cell">
-                                <small>Games played</small>
+                            <div class="card stat-cell">
+                                <small class="light">Games played</small>
                                 <h3>${stats.games_played}</h3>
                             </div>
-                            <div class="stat-cell">
-                                <small>Wins</small>
+                            <div class="card stat-cell">
+                                <small class="light">Wins</small>
                                 <h3>${stats.games_won}</h3>
                             </div>
-                            <div class="stat-cell">
-                                <small>Best return</small>
+                            <div class="card stat-cell">
+                                <small class="light">Best return</small>
                                 <h3 style="${percentChangeToStyle(stats.best_return)}">${percentChangeToString(stats.best_return)}</h3>
                             </div>
                         </div>
-                        <div class="table-wrapper">
+                        <div class="card table-wrapper">
                             <h4>Recent games</h4>
                             <table>
                                 <thead>

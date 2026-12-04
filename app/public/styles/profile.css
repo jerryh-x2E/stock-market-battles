@@ -3,6 +3,8 @@
     padding: 2rem;
 }
 
+#main > * { margin-bottom: 1.5rem; }
+
 #stats-container {
     display: flex;
 }
@@ -12,9 +14,4 @@
     width: 5.5rem;
     padding: 0.5rem;
     margin-right: 1rem;
-    background-color: white;
-    border-radius: 8px;
-    border: 1px solid #E5E7EB;
 }
-
-.stat-cell > small { color: #6B7280 }

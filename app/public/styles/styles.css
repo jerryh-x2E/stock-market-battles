@@ -96,14 +96,17 @@ a { text-decoration: none; }
     justify-self: center;
 }
 
-#main > * { margin-bottom: 1.5rem; }
+.card {
+    background-color: white;
+    border: 1px solid #E5E7EB;
+    border-radius: 8px;
+}
+
+.light { color: #6B7280; }
 
 .table-wrapper {
     width: 100%;
     padding: 1.5rem;
-    border: 1px solid #E5E7EB;
-    border-radius: 8px;
-    background-color: white;
 }
 
 .table-wrapper > h4 { margin-top: 0; }
@@ -130,3 +133,14 @@ th, td {
 
 th:last-child, td:last-child { text-align: right; }
 td:first-child { font-weight: 600; }
+
+.field {
+    display: flex;
+    flex-flow: column nowrap;
+}
+
+input {
+    padding: 0.8rem;
+    border-radius: 0.6rem;
+    border: 1.5px solid #D1D5DB;
+}

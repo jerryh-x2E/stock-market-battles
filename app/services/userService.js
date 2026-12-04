@@ -87,27 +87,14 @@ function getProfileInfo(userId) {
                 RANK() OVER(PARTITION BY game_code ORDER BY balance DESC) AS user_rank,
                 COUNT(*) OVER(PARTITION BY game_code) AS num_players
             FROM (
-                SELECT
-                    user_id,
-                    game_code,
-                    SUM(amount) AS balance
-                FROM (
-                    SELECT
-                        user_id,
-                        game_code,
-                        amount,
-                        RANK() OVER (
-                            PARTITION BY user_id, game_code, portfolio
-                            ORDER BY entry_time DESC
-                        ) AS recency
-                    FROM balances
-                    WHERE game_code IN (
-                        SELECT game_code FROM user_games
-                        WHERE user_id = $1 AND joined = TRUE
-                    )
-                )
-                WHERE recency = 1
-                GROUP BY user_id, game_code
+                SELECT ug.game_code, ug.user_id, ug.cash + COALESCE(SUM(u.s * sp.price), 0) AS balance
+                FROM user_games ug
+                LEFT JOIN LATERAL unnest(ug.tickers, ug.shares) AS u(t, s) ON TRUE
+                LEFT JOIN stock_prices sp ON sp.ticker = u.t
+                WHERE ug.game_code IN (
+                    SELECT game_code FROM user_games WHERE user_id = $1
+                ) AND ug.joined = TRUE
+                GROUP BY ug.game_code, ug.user_id, ug.cash
             )
         ) AS a
         JOIN games ON games.code = a.game_code

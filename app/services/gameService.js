@@ -1,0 +1,254 @@
+const pool = require("../db.js");
+
+async function getUserGames(userId, joined) {
+    const result = await pool.query(
+        `SELECT 
+            games.code,
+            games.name,
+            games.start_date,
+            games.end_date,
+            a.num_players
+        FROM (
+            SELECT 
+                game_code,
+                COUNT(*) AS num_players
+            FROM user_games
+            WHERE game_code IN (
+                SELECT game_code 
+                FROM user_games 
+                WHERE user_id = $1 AND joined = $2
+            ) AND joined = TRUE
+            GROUP BY game_code
+        ) AS a
+        JOIN games ON a.game_code = games.code
+        WHERE games.end_date > NOW()`, [userId, joined]
+    );
+    result.rows.forEach(game => game.num_players = Number(game.num_players));
+    return result.rows;
+}
+
+async function getRankAndBalance(userId, gameCode) {
+    const result = await pool.query(
+        `SELECT user_rank, balance
+        FROM (
+            SELECT
+                RANK() OVER(PARTITION BY user_id ORDER BY balance DESC) AS user_rank,
+                user_id,
+                balance
+            FROM (
+                SELECT ug.user_id, ug.cash + COALESCE(SUM(u.s * sp.price), 0) AS balance
+                FROM user_games ug
+                LEFT JOIN LATERAL unnest(ug.tickers, ug.shares) AS u(t, s) ON TRUE
+                LEFT JOIN stock_prices sp ON sp.ticker = u.t
+                WHERE ug.game_code = $1 AND ug.joined = TRUE
+                GROUP BY ug.user_id, ug.cash
+            )
+        ) WHERE user_id = $2`, [gameCode, userId]
+    );
+
+    if (result.rowCount !== 0) {
+        return result.rows[0];
+    }
+    
+    return {};
+}
+
+function getStandings(userId, gameCode) {
+    gameCode = String(gameCode || "").trim().toUpperCase();
+    return pool.query(
+        `SELECT name, end_date,
+                CASE WHEN NOW() < start_date THEN 'upcoming'
+                     WHEN NOW() < end_date THEN 'running'
+                     ELSE 'ended' END AS status
+         FROM games WHERE code = $1`,
+        [gameCode]
+    ).then(gameResult => {
+        if (gameResult.rowCount === 0) {
+            return { code: 404, msg: "No game with that code" };
+        }
+        const game = gameResult.rows[0];
+        return pool.query( //gets users from the specific and orders them by end prices
+            `SELECT ug.user_id, users.username, ug.cash + COALESCE(SUM(u.s * sp.price), 0) AS total
+             FROM user_games ug
+             JOIN users ON users.id = ug.user_id
+             LEFT JOIN LATERAL unnest(ug.tickers, ug.shares) AS u(t, s) ON TRUE
+             LEFT JOIN stock_prices sp ON sp.ticker = u.t
+             WHERE ug.game_code = $1 AND ug.joined = TRUE
+             GROUP BY ug.user_id, users.username, ug.cash
+             ORDER BY total DESC`,
+            [gameCode]
+        ).then(result => {
+            if (!result.rows.some(row => row.user_id === userId)) {
+                return { code: 403, msg: "You haven't joined this game" };
+            } // prevents calls from outside of the browser
+            const totals = result.rows.map(row => Math.round(Number(row.total) * 100) / 100); // to round off ties to a cent
+            const standings = result.rows.map((row, i) => ({
+                rank: totals.filter(t => t > totals[i]).length + 1, //allow ties
+                username: row.username,
+                total: totals[i]
+            }));
+
+            return {
+                code: 200,
+                name: game.name,
+                status: game.status,
+                endDate: game.end_date,
+                winner: game.status === "ended" ? standings.filter(s => s.rank === 1).map(s => s.username).join(" and ") : null,
+                standings: standings
+            };
+        });
+    }).catch(() => {
+        return { code: 500, msg: "An error occurred" };
+    });
+}
+
+function generateGameCode() {
+    const chars = [];
+    for (let i = 0; i < 10; i++) {
+        const addUpperCaseLetter = !!Math.round(Math.random());
+        const codeOffset = Math.floor(Math.random() * 26);
+        const newChar = addUpperCaseLetter ? String.fromCharCode(65 + codeOffset) : String.fromCharCode(97 + codeOffset);
+        chars.push(newChar);
+    }
+    return chars.join("");
+}
+
+async function generateNewGameCode() {
+    while (true) {
+        const gameCode = generateGameCode();
+        const queryResult = await pool.query(
+            "SELECT 1 FROM games WHERE code = $1", 
+            [gameCode]
+        );
+        if (queryResult.rowCount === 0) {
+            return gameCode;
+        }
+    }
+}
+
+async function startGame(gameCode) {
+    const result = await pool.query(
+        "SELECT 1 FROM user_games WHERE game_code = $1 AND joined = TRUE", [gameCode]
+    );
+
+    if (result.rowCount > 1) {
+        pool.query(`DELETE FROM user_games WHERE game_code = $1 AND joined = FALSE`, [gameCode]);
+        pool.query(
+            `UPDATE user_games 
+            SET cash = (SELECT starting_balance FROM games WHERE code = $1)
+            WHERE game_code = $1`, [gameCode]
+        );
+    } else {
+        pool.query(`DELETE FROM games WHERE code = $1`, gameCode);
+    }
+}
+
+async function createGame(creator, startDate, endDate, startingBalance, name) {
+    const gameCode = await generateNewGameCode();
+    if (name && name.length > 128) {
+        return { code: 400, msg: "Name too long" };
+    }
+
+    const isValidISODate = dateStr => {
+        const dateRegex = /^\d{4}-\d{2}-\d{2}/
+        if (!dateRegex.test(dateStr)) return false;
+
+        const date = new Date(dateStr);
+        if (isNaN(date.getTime())) return false;
+
+        const [year, month, day] = dateStr.split("-").map(Number);
+        return (
+            date.getFullYear() === year &&
+            date.getUTCMonth() === month - 1 &&
+            date.getUTCDate() === day
+        ); 
+    }
+
+    if (!isValidISODate(startDate) || !isValidISODate(endDate)) {
+        return { code: 400, msg: "Please provide valid dates" };
+    }
+
+    if (startDate >= endDate) {
+        return { code: 400, msg: "End date must come after start date" };
+    }
+
+    try {
+        const startDateResult = await pool.query(
+            "SELECT $1::TIMESTAMP AT TIME ZONE 'America/New_York' AS time", 
+            [startDate + "T08:00:00"]
+        );
+
+        const startDateObj = startDateResult.rows[0].time;
+        await pool.query(
+            `INSERT INTO games (created_by, code, start_date, end_date, starting_balance, name) 
+            VALUES ( $1, $2, $3, $4::TIMESTAMP AT TIME ZONE 'America/New_York', $5, $6)`, 
+            [creator, gameCode, startDateObj, endDate + "T17:00:00", startingBalance, name]
+        );
+        setTimeout(() => {
+            startGame(gameCode);
+        }, startDateObj - new Date());
+        pool.query(
+            `INSERT INTO user_games (user_id, game_code, joined)
+            VALUES ($1, $2, TRUE)`, [creator, gameCode]
+        );
+        return { code: 200, msg: "OK" };
+    } catch (error) {
+        console.error(error);
+        return { code: 500, msg: "Database insertion error" };
+    }
+}
+
+async function inviteFriend(userId, gameCode, friendId) {
+    try {
+        const canInvite = (
+            await pool.query(
+                `SELECT code, created_by FROM games
+                WHERE code = $1 AND created_by = $2`,
+                [gameCode, userId]
+            )
+        ).rowCount !== 0;
+        if (canInvite) {
+            try {
+                await pool.query(
+                    `INSERT INTO user_games (user_id, game_code)
+                    VALUES ($1, $2)`, [friendId, gameCode]
+                );
+                return { code: 200, msg: "OK" };
+            } catch (error) {
+                if (error.code === 23505) {
+                    return { code: 400, msg: "Friend was already invited" };
+                } else {
+                    return { code: 500, msg: "Database insertion error" };
+                }
+            }
+        } else {
+            return { code: 403, msg: "Forbidden" };
+        }
+    } catch {
+        return { code: 500, msg: "Database query error" };
+    }
+}
+
+async function acceptInvite(userId, gameCode) {
+    await pool.query(
+        "UPDATE user_games SET joined = TRUE WHERE user_id = $1 AND game_code = $2", 
+        [userId, gameCode]
+    );
+}
+
+async function rejectInvite(userId, gameCode) {
+    await pool.query(
+        "DELETE FROM user_games WHERE user_id = $1 AND game_code = $2", 
+        [userId, gameCode]
+    );
+}
+
+module.exports = {
+    getUserGames,
+    getRankAndBalance,
+    getStandings,
+    createGame, 
+    inviteFriend, 
+    acceptInvite, 
+    rejectInvite 
+};

@@ -1,3 +1,15 @@
+const navUserElement = document.getElementById("nav-user");
+
+if (navUserElement) {
+    fetch("/api/sessions").then(response => {
+        if (response.ok) {
+            response.json().then(body => {
+                navUserElement.textContent = body.name;
+            });
+        }
+    });
+}
+
 document.getElementById("nav-login")?.addEventListener("click", event => {
     window.location.href = "/login.html";
 });
