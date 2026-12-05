@@ -151,7 +151,7 @@ async function viewGame(req, res) {
     try {
         const standings = await getStandings(me.id, code);
         if (standings.code !== 200) {
-            return res.redirect("/dashboard"); //kicks back to dashboard if code doesn't work
+            return res.redirect("/dashboard.html"); //kicks back to dashboard if code doesn't work
         }
         const portfolio = await getPortfolio(me.id, code);
         const prices = await getPrices();
@@ -250,7 +250,7 @@ async function viewGame(req, res) {
                 </head>
                 <body>
                     <div id="nav">
-                        <a id="home" href="/dashboard">
+                        <a id="home" href="/">
                             <img src="/logo.svg" alt="Logo">
                             <h4>Stock Market Simulator</h4>
                         </a>

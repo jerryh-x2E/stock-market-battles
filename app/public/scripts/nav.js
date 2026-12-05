@@ -1,6 +1,6 @@
 const navUserElement = document.getElementById("nav-user");
 
-if (navUserElement) {
+if (navUserElement && !navUserElement.textContent) {
     fetch("/api/sessions").then(response => {
         if (response.ok) {
             response.json().then(body => {

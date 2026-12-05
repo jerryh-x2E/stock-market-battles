@@ -1,5 +1,6 @@
 const express = require("express");
 const {
+    getUserCreatedGames,
     getJoinedGamesHandler,
     getActiveInvitesHandler,
     acceptInviteHandler,
@@ -16,6 +17,7 @@ const gameRouter = express.Router();
 gameRouter.use(authMiddleware)
 gameRouter.get("/active", getJoinedGamesHandler);
 gameRouter.get("/invited", getActiveInvitesHandler);
+gameRouter.get("/owned", getUserCreatedGames);
 gameRouter.get("/:gameCode/rank-info", getPlayerInfoHandler);
 gameRouter.post("/", createGameHandler);
 // gameRouter.post("/:gameCode/invites");
