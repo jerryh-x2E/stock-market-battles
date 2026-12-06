@@ -1,5 +1,5 @@
 const {
-    getGamesByCreator,
+    getUnjoinedGamesByCreator,
     getUserGames,
     getRankAndBalance, 
     createGame, 
@@ -9,11 +9,19 @@ const {
     getStandings
 } = require("../services/gameService.js");
 
-async function getUserCreatedGames(req, res) {
+const { getUserId } = require("../services/userService.js");
+
+async function getInvitableGames(req, res) {
+    const { username } = req.params;
+    if (!username) return res.status(400).send();
     try {
-        const games = await getGamesByCreator(req.sessionUser.id);
+        const toInviteId = await getUserId(username);
+        const games = await getUnjoinedGamesByCreator(req.sessionUser.id, toInviteId);
         res.json({ games: games });
     } catch (error) {
+        if (error instanceof RangeError) {
+            return res.status(400).send();
+        }
         console.error(error);
         res.status(500).json({ msg: "Something went wrong" });
     }
@@ -84,7 +92,7 @@ function standings(req, res) {
 }
  
 module.exports = {
-    getUserCreatedGames,
+    getInvitableGames,
     getJoinedGamesHandler,
     getActiveInvitesHandler,
     getPlayerInfoHandler,

@@ -1,6 +1,6 @@
 const pool = require("../db.js");
 
-async function getGamesByCreator(creatorId) {
+async function getUnjoinedGamesByCreator(userId, creatorId) {
     const result = await pool.query(
         `SELECT g.code, g.name, g.start_date, g.end_date, a.num_players
         FROM games AS g JOIN (
@@ -9,7 +9,10 @@ async function getGamesByCreator(creatorId) {
             WHERE game_code IN (
                 SELECT code FROM games WHERE created_by = $1
             )
-        ) AS a ON g.code = a.game_code`, [creatorId]
+        ) AS a ON g.code = a.game_code
+        WHERE g.code NOT IN (
+            SELECT game_code FROM user_games WHERE user_id = $2
+        )`, [creatorId, userId]
     );
     result.rows.forEach(game => game.num_players = Number(game.num_players));
     return result.rows;
@@ -315,7 +318,7 @@ function getPrices() {
 }
  
 module.exports = {
-    getGamesByCreator,
+    getUnjoinedGamesByCreator,
     getUserGames,
     getRankAndBalance,
     getStandings,
