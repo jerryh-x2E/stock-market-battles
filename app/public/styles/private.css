@@ -1,0 +1,47 @@
+#main { width: 100%; }
+
+h2 { margin: 0; }
+
+p { margin: 0.5rem 0; }
+
+.game-card-list {
+    display: flex;
+    flex-flow: column nowrap;
+    max-height: 16rem;
+    overflow-y: auto;
+}
+
+.game {
+    padding: 1rem;
+    margin-top: 0.5rem;
+    width: 95%;
+    justify-self: left;
+    display: flex;
+    flex-flow: column nowrap;
+}
+.game > small:not(small:last-child) { margin-bottom: 0.5em; }
+
+.card-row {
+    display: flex;
+    justify-content: space-between;
+}
+.card-row > * { align-content: center; }
+.card-row > small { align-self: flex-end; }
+
+.title * { font-weight: 600; }
+.title em { font-weight: 400; }
+
+.title > a {
+    color: black;
+    text-decoration: none; 
+}
+.title > a:visited { color:black; }
+.title > a:hover { text-decoration: underline; }
+
+.footer { justify-self: flex-end; }
+.footer > * { padding-top: 0.8rem; }
+
+.button-pair { display: inline; }
+.button-pair > button:first-child { margin-right: 0.375em; }
+.accept { background-color: #15803D; }
+.decline { background-color: #B91C1C; }

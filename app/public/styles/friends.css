@@ -1,0 +1,49 @@
+#main { width: 100%; }
+
+#friend-list, #friend-req-list {
+    max-height: 40%;
+    overflow-y: auto;
+}
+
+.friend {
+    padding: 1em;
+    margin-top: 0.5em;
+    width: 95%;
+}
+
+.card-row { min-height: 2rem; }
+
+.card-row button { padding: 0.5rem 0.8rem }
+
+dialog {
+    background-color: #F7F8FA;
+    border-radius: 1rem;
+    border: none;
+}
+
+dialog h2 { margin-bottom: 0.5rem; }
+
+#search {
+    width: 40%;
+    height: 40%;
+}
+
+#search-unfriended { width: 30vw; }
+
+.search-result {
+    min-height: 26px;
+    margin: 0 8px;
+    padding: 0.5rem;
+    display: flex;
+    justify-content: space-between;
+    background-color: white;
+    border-bottom: 1.5px solid black;
+}
+
+.search-result * { align-content: center; }
+.search-result a { color: black }
+.search-result a:hover { text-decoration: underline; }
+.search-result em { color: #6B7280; }
+.search-result button { padding: 0.3rem 0.5rem; }
+.search-result:last-child { border-bottom: none; }
+.search-result:hover { background-color: #DDD; }

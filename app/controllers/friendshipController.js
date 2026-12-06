@@ -9,7 +9,7 @@ const {
 
 async function getFriendships(req, res) {
     try {
-        const rows = getFriends(req.sessionUser.id);
+        const rows = await getFriends(req.sessionUser.id);
         res.status(200).json({ friendships: rows });
     } catch {
         res.status(500).json({ msg: "Database query error" });

@@ -6,6 +6,8 @@ body {
     flex-flow: column nowrap;
 }
 
+section { padding: 1.5rem 1.5rem 0; }
+
 button {
     cursor: pointer;
     font-weight: 600;
@@ -20,6 +22,8 @@ button:hover { background-color: #163B8D; }
 button:active { background-color: #0D2455; }
 
 a { text-decoration: none; }
+
+h2 { align-content: center; }
 
 .error {
     color: red;
@@ -143,4 +147,21 @@ input {
     padding: 0.8rem;
     border-radius: 0.6rem;
     border: 1.5px solid #D1D5DB;
+}
+
+.transparent {
+    color: #999;
+    font-size: x-large;
+    background-color: inherit;
+    margin-left: 0.5rem;
+}
+
+.transparent:hover {
+    color: #777; 
+    background-color: inherit;
+}
+
+.transparent:active {
+    color: #555;
+    background-color: inherit;
 }

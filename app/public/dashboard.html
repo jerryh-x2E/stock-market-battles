@@ -4,6 +4,7 @@
         <meta charset="utf-8">
         <title>Dashboard</title>
         <link rel="stylesheet" href="/styles/styles.css">
+        <link rel="stylesheet" href="/styles/private.css">
         <link rel="stylesheet" href="/styles/dashboard.css">
     </head>
     <body>
@@ -22,7 +23,7 @@
             </div>
         </div>
         <div id="main">
-            <div id="games-joined">
+            <section id="games-joined">
                 <h2>Current games</h2>
                 <div class="game-card-list" id="joined-list">
                     <!-- <div class="game card">
@@ -34,8 +35,8 @@
                         <small>You're #2 · $11,440</small>
                     </div> -->
                 </div>
-            </div>
-            <div id="games-invited">
+            </section>
+            <section id="games-invited">
                 <h2>Invites</h2>
                 <div class="game-card-list" id="invite-list">
                     <!--
@@ -53,7 +54,7 @@
                     </div>
                     -->
                 </div>
-            </div>
+            </section>
             <div id="create" class="card">
                 <h3>Create a game</h3>
                 <div class="error" id="create-error"></div>

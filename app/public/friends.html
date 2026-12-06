@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html>
+    <head>
+        <meta charset="utf-8">
+        <title>Friends</title>
+        <link rel="stylesheet" href="/styles/styles.css">
+        <link rel="stylesheet" href="/styles/private.css">
+        <link rel="stylesheet" href="/styles/friends.css">
+    </head>
+    <body>
+        <div id="nav">
+            <a id="home" href="/">
+                <img src="logo.svg" alt="Logo">
+                <h4>Stock Market Simulator</h4>
+            </a>
+            <div id="dropdown">
+                <div id="nav-user"></div>
+                <div id="dropdown-contents">
+                    <button id="profile-link">Profile</button>
+                    <button id="friends-link">Friends</button>
+                    <button id="logout">Log Out</button>
+                </div>
+            </div>
+        </div>
+        <div id="main">
+            <section id="friend-reqs">
+                <h2>Friend Requests</h2>
+                <div id="friend-req-list"></div>
+            </section>
+            <section id="friends">
+                <div style="display: flex;">
+                    <h2>Friend list</h2>
+                    <button id="open-search" class="transparent">+</button>
+                </div>
+                <div id="friend-list"></div>
+            </section>
+            <dialog id="search">
+                <div style="display: flex; justify-content: space-between;">
+                    <h2>Add new friends</h2>
+                    <button id="close-search" class="transparent">✖</button>
+                </div>
+                <div id="search-container">
+                    <input 
+                        id="search-unfriended" 
+                        type="search" 
+                        autocomplete="off"
+                        placeholder="Search"
+                    />
+                </div>
+            </dialog>
+
+            <dialog id="invite">
+                <div style="display: flex; justify-content: space-between;">
+                    <h2>Invite to games</h2>
+                    <button id="close-invite" class="transparent">✖</button>
+                </div>
+                <div id="games" class="game-card-list"></div>
+            </dialog>
+        </div>
+        <script src="/scripts/nav.js"></script>
+        <script src="/scripts/friends.js"></script>
+    </body>
+</html>

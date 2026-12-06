@@ -50,6 +50,8 @@ function acceptFriendRequest(receiverId, senderId) {
         if (result.rowCount !== 1) {
             throw new RangeError();
         }
+    }).catch(error => {
+        throw error;
     });
 }
 
@@ -71,7 +73,7 @@ function queryUnfriended(userId, query) {
                 CASE
                     WHEN user_low = $1 THEN user_high
                     ELSE user_low
-                END AS FRIEND
+                END AS friend
             FROM friendships
             WHERE user_low = $1 OR user_high = $1
         )
