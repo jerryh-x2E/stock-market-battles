@@ -22,7 +22,7 @@ async function addFriend(req, res) {
         return res.status(400).send();
     }
     try {
-        const friendId = await getUserId(req.body.friend);
+        const friendId = await getUserId(friend);
         if (req.sessionUser.id === friendId) {
             return res.status(400).json({ msg: "Cannot add self as friend" });
         }
@@ -44,6 +44,7 @@ async function acceptFriendship(req, res) {
     try {
         const friendId = await getUserId(friend);
         await acceptFriendRequest(req.sessionUser.id, friendId);
+        res.send();
     } catch (error) {
         if (error instanceof RangeError) {
             return res.status(404).json({ msg: "Friend request does not exist" });
@@ -59,12 +60,13 @@ async function rejectFriendship(req, res) {
     }
     try {
         const friendId = await getUserId(friend);
-        rejectFriendRequest(req.sessionUser.id, friendId);
+        await rejectFriendRequest(req.sessionUser.id, friendId);
+        res.send();
     } catch (error) {
         if (error instanceof RangeError) {
             return res.status(404).json({ msg: "User does not exist" });
         }
-        res.status(500).json({ msg: "Database query error" });
+        res.status(500).json({ msg: "Database error" });
     }
 }
 

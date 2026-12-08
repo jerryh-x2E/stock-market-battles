@@ -35,6 +35,7 @@ function appendSearchResult(username) {
             }
         });
     });
+    searchResults.append(div);
 }
 
 function appendFriendRequest(clientIsSender, username) {
@@ -52,6 +53,10 @@ function appendFriendRequest(clientIsSender, username) {
     cardRow.append(link);
 
     if (clientIsSender) {
+        const em = document.createElement("em");
+        em.textContent = "Request sent";
+        cardRow.append(em);
+    } else {
         const buttonPair = document.createElement("div");
         const acceptBtn = document.createElement("button");
         const declineBtn = document.createElement("button");
@@ -62,8 +67,8 @@ function appendFriendRequest(clientIsSender, username) {
         declineBtn.className = "decline";
         declineBtn.textContent = "Decline";
 
-        acceptBtn.addEventListener(event => {
-            fetch(`/api/friendships/${username}`, { method: "POST" })
+        acceptBtn.addEventListener("click", event => {
+            fetch(`/api/friendships/${username}`, { method: "PUT" })
             .then(response => {
                 if (response.ok) {
                     card.remove();
@@ -72,7 +77,7 @@ function appendFriendRequest(clientIsSender, username) {
             });
         });
 
-        declineBtn.addEventListener(event => {
+        declineBtn.addEventListener("click", event => {
             fetch(`/api/friendships/${username}`, { method: "DELETE" })
             .then(response => {
                 if (response.ok) card.remove();
@@ -83,10 +88,6 @@ function appendFriendRequest(clientIsSender, username) {
         buttonPair.append(declineBtn);
 
         cardRow.append(buttonPair);
-    } else {
-        const em = document.createElement("em");
-        em.textContent = "Request sent";
-        cardRow.append(em);
     }
     friendRequests.append(card);
 }
@@ -108,6 +109,11 @@ function appendFriend(username) {
         friend = username;
         inviteDialog.showModal();
     });
+
+    cardRow.append(link);
+    cardRow.append(button);
+    card.append(cardRow);
+    friends.append(card);
 }
 
 document.getElementById("open-search").addEventListener("click", event => {
@@ -143,7 +149,7 @@ fetch("/api/friendships").then(response => {
                 if (friendship.accepted) {
                     appendFriend(friendship.username);
                 } else {
-                    appendFriendRequest(friendship.userIsSender, friendship.username);
+                    appendFriendRequest(friendship.user_is_sender, friendship.username);
                 }
             }
             if (friendRequests.children.length === 0) {

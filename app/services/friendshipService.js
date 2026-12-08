@@ -2,7 +2,7 @@ const pool = require("../db.js");
 
 function getFriends(userId) {
     return pool.query(
-        `SELECT b.username, a.accepted, a.userIsSender
+        `SELECT b.username, a.accepted, a.user_is_sender
         FROM (
             SELECT
                 CASE
@@ -10,7 +10,7 @@ function getFriends(userId) {
                     ELSE user_low
                 END AS friend_id,
                 accepted,
-                ((user_low = $1) = is_sender_low) AS userIsSender
+                ((user_low = $1) = is_sender_low) AS user_is_sender
             FROM friendships 
             WHERE user_low = $1 OR user_high = $1
         ) AS a
@@ -47,7 +47,7 @@ function acceptFriendRequest(receiverId, senderId) {
         WHERE user_low = $1 AND user_high = $2 
         AND is_sender_low = $3`, values
     ).then(result => {
-        if (result.rowCount !== 1) {
+        if (result.rowCount === 0) {
             throw new RangeError();
         }
     }).catch(error => {
@@ -57,11 +57,17 @@ function acceptFriendRequest(receiverId, senderId) {
 
 function rejectFriendRequest(receiverId, senderId) {
     const values = getValues(senderId, receiverId);
-    pool.query(
+    return pool.query(
         `DELETE FROM friendships 
         WHERE user_low = $1 AND user_high = $2
         AND is_sender_low = $3`, values
-    );
+    ).then(result => {
+        if (result.rowCount === 0) {
+            throw new RangeError();
+        }
+    }).catch(error => {
+        throw error;
+    });
 }
 
 function queryUnfriended(userId, query) {
