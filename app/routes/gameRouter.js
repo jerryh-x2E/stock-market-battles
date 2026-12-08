@@ -3,6 +3,7 @@ const {
     getInvitableGames,
     getJoinedGamesHandler,
     getActiveInvitesHandler,
+    makeInvite,
     acceptInviteHandler,
     rejectInviteHandler,
     createGameHandler,
@@ -20,7 +21,7 @@ gameRouter.get("/invited", getActiveInvitesHandler);
 gameRouter.get("/can-invite/:username", getInvitableGames);
 gameRouter.get("/:gameCode/rank-info", getPlayerInfoHandler);
 gameRouter.post("/", createGameHandler);
-// gameRouter.post("/:gameCode/invites");
+gameRouter.post("/:gameCode/invites/:friend", makeInvite);
 gameRouter.put("/:gameCode/invites", acceptInviteHandler);
 gameRouter.delete("/:gameCode/invites", rejectInviteHandler);
 gameRouter.post("/:code/buy", buy);

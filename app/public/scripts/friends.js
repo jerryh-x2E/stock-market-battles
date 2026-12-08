@@ -6,6 +6,8 @@ const friends = document.getElementById("friend-list");
 const searchInput = document.getElementById("search-unfriended");
 const searchResults = document.getElementById("search-results");
 
+const gameList = document.getElementById("games");
+
 let friend;
 
 function appendSearchResult(username) {
@@ -116,6 +118,50 @@ function appendFriend(username) {
     friends.append(card);
 }
 
+function appendGame(game) {
+    const card = document.createElement("div");
+    const title = document.createElement("div");
+    const gameLink = document.createElement("a");
+    const footer = document.createElement("div");
+    const gameInfo = document.createElement("small");
+    const button = document.createElement("button");
+
+    card.className = "game card";
+    title.className = "title card-row";
+    gameInfo.className = "light";
+    footer.className = "footer card-row";
+
+    gameLink.textContent = game.name || game.code;
+    gameLink.href = `/games/${game.code}`;
+    gameLink.target = "_blank";
+
+    title.append(gameLink);
+
+    gameInfo.textContent = `Starts ${dateToString(game.start_date)}`;
+    gameInfo.textContent += ` · ${game.num_players} player` + (game.num_players !== 1 ? "s" : "");
+
+    button.textContent = "Invite";
+    button.addEventListener("click", event => {
+        fetch(`api/games/${game.code}/invites/${friend}`, { method: "POST" })
+        .then(response => {
+            if (response.ok) {
+                const em = document.createElement("em");
+                em.textContent = "Invite sent";
+                button.remove();
+                footer.append(em);
+            }
+        });
+    });
+    
+    footer.append(gameInfo);
+    footer.append(button);
+
+    card.append(title);
+    card.append(footer);
+
+    gameList.append(card);
+}
+
 document.getElementById("open-search").addEventListener("click", event => {
     searchDialog.showModal();
 });
@@ -126,6 +172,27 @@ document.getElementById("close-search").addEventListener("click", event => {
 
 document.getElementById("close-invite").addEventListener("click", event => {
     inviteDialog.close();
+});
+
+inviteDialog.addEventListener("toggle", event => {
+    if (event.newState === "open") {
+        inviteDialog.getElementsByTagName("h2")[0].textContent = `Invite ${friend} to games`;
+        document.getElementById("no-invites")?.remove();
+        gameList.textContent = "";
+        fetch(`/api/games/can-invite/${friend}`).then(response => {
+            if (response.ok) {
+                response.json().then(body => {
+                    body.games.forEach(game => appendGame(game));
+                });
+                if (gameList.children.length === 0) {
+                    const p = document.createElement("p");
+                    p.id = "no-invites";
+                    p.textContent = `You currently cannot invite ${friend} to any games.`;
+                    inviteDialog.append(p);
+                }
+            }
+        });
+    }
 });
 
 let searchTimeout;

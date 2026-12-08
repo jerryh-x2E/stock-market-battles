@@ -2,17 +2,18 @@ const pool = require("../db.js");
 
 async function getUnjoinedGamesByCreator(userId, creatorId) {
     const result = await pool.query(
-        `SELECT g.code, g.name, g.start_date, g.end_date, a.num_players
+        `SELECT g.code, g.name, g.start_date, a.num_players
         FROM games AS g JOIN (
             SELECT game_code, COUNT(*) AS num_players 
-            FROM user_games GROUP BY game_code
+            FROM user_games
             WHERE game_code IN (
                 SELECT code FROM games WHERE created_by = $1
             )
+            GROUP BY game_code
         ) AS a ON g.code = a.game_code
         WHERE g.code NOT IN (
             SELECT game_code FROM user_games WHERE user_id = $2
-        )`, [creatorId, userId]
+        ) AND g.start_date > NOW()`, [creatorId, userId]
     );
     result.rows.forEach(game => game.num_players = Number(game.num_players));
     return result.rows;
@@ -215,11 +216,10 @@ async function inviteFriend(userId, gameCode, friendId) {
     try {
         const canInvite = (
             await pool.query(
-                `SELECT code, created_by FROM games
-                WHERE code = $1 AND created_by = $2`,
+                `SELECT 1 FROM games WHERE code = $1 AND created_by = $2`,
                 [gameCode, userId]
             )
-        ).rowCount !== 0;
+        ).rowCount === 1;
         if (canInvite) {
             try {
                 await pool.query(
@@ -228,7 +228,7 @@ async function inviteFriend(userId, gameCode, friendId) {
                 );
                 return { code: 200, msg: "OK" };
             } catch (error) {
-                if (error.code === 23505) {
+                if (error.code === "23505") {
                     return { code: 400, msg: "Friend was already invited" };
                 } else {
                     return { code: 500, msg: "Database insertion error" };
@@ -242,21 +242,29 @@ async function inviteFriend(userId, gameCode, friendId) {
     }
 }
 
-function acceptInvite(userId, gameCode) {
-    pool.query(
+async function acceptInvite(userId, gameCode) {
+    const result = await pool.query(
         `UPDATE user_games
         SET joined = TRUE,
         cash = (SELECT starting_balance FROM games WHERE code = $2)
         WHERE user_id = $1 AND game_code = $2`, 
         [userId, gameCode]
     );
+    if (result.rowCount === 0) {
+        return { code: 404, msg: "Invite not found" };
+    }
+    return { code: 200, msg: "OK" };
 }
 
-function rejectInvite(userId, gameCode) {
-    pool.query(
+async function rejectInvite(userId, gameCode) {
+    const result = await pool.query(
         "DELETE FROM user_games WHERE user_id = $1 AND game_code = $2", 
         [userId, gameCode]
     );
+    if (result.rowCount === 0) {
+        return { code: 404, msg: "Invite not found" };
+    }
+    return { code: 200, msg: "OK" };
 }
 
 function getPortfolio(userId, code) {

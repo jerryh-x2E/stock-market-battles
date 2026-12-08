@@ -56,16 +56,35 @@ async function getPlayerInfoHandler(req, res) {
     }
 }
 
-function rejectInviteHandler(req, res) {
-    const { gameCode } = req.params;
-    rejectInvite(req.sessionUser.id, gameCode);
-    res.status(200).send();
+async function makeInvite(req, res) {
+    const { gameCode, friend } = req.params;
+    try {
+        const friendId = await getUserId(friend);
+        const { code, msg } = await inviteFriend(req.sessionUser.id, gameCode, friendId);
+        res.status(code).json({ msg: msg });
+    } catch (error) {
+        res.status(500).json({ msg: "Something went wrong" });
+    }
 }
 
-function acceptInviteHandler(req, res) {
+async function rejectInviteHandler(req, res) {
     const { gameCode } = req.params;
-    acceptInvite(req.sessionUser.id, gameCode);
-    res.status(200).send();
+    try {
+        const { code, msg } = await rejectInvite(req.sessionUser.id, gameCode);
+        res.status(code).msg({ msg: msg });
+    } catch {
+        res.status(500).json({ msg: "Something went wrong" });
+    }
+}
+
+async function acceptInviteHandler(req, res) {
+    const { gameCode } = req.params;
+    try {
+        const { code, msg } = await acceptInvite(req.sessionUser.id, gameCode);
+        res.status(code).send({ msg: msg });
+    } catch {
+        res.status(500).json({ msg: "Something went wrong" });
+    }
 }
 
 async function createGameHandler(req, res) {
@@ -96,6 +115,7 @@ module.exports = {
     getJoinedGamesHandler,
     getActiveInvitesHandler,
     getPlayerInfoHandler,
+    makeInvite,
     rejectInviteHandler,
     acceptInviteHandler,
     createGameHandler,

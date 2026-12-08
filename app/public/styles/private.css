@@ -15,9 +15,9 @@ p { margin: 0.5rem 0; }
     padding: 1rem;
     margin-top: 0.5rem;
     width: 95%;
-    justify-self: left;
     display: flex;
     flex-flow: column nowrap;
+    box-sizing: border-box;
 }
 .game > small:not(small:last-child) { margin-bottom: 0.5em; }
 

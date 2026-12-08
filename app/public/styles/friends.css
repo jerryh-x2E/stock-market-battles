@@ -19,14 +19,11 @@ dialog {
     background-color: #F7F8FA;
     border-radius: 1rem;
     border: none;
-}
-
-dialog h2 { margin-bottom: 0.5rem; }
-
-#search {
     width: 40%;
     height: 40%;
 }
+
+dialog h2 { margin-bottom: 0.5rem; }
 
 #search-unfriended { width: 30vw; }
 
@@ -47,3 +44,5 @@ dialog h2 { margin-bottom: 0.5rem; }
 .search-result button { padding: 0.3rem 0.5rem; }
 .search-result:last-child { border-bottom: none; }
 .search-result:hover { background-color: #DDD; }
+
+#games { max-height: 80%; }

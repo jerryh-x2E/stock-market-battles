@@ -50,8 +50,6 @@ function createActiveGameCard(game) {
     title.append(gameLink);
     title.append(gameStartStatus);
 
-    gameInfo.textContent = `${hasStarted ? `Ends ${dateToString(game.end_date)}` : `Starts ${dateToString(game.start_date)}`} · ${game.num_players} player`;
-
     card.append(title);
     card.append(gameInfo);
 
@@ -103,13 +101,17 @@ function createInviteCard(game) {
     
     acceptButton.addEventListener("click", event => {
         fetch(`/api/games/${game.code}/invites`, { method: "PUT" }).then(response => {
-            card.remove();
-            createInviteCard(game);
+            if (response.ok) {
+                card.remove();
+                createActiveGameCard(game);
+            }
         });
     });
 
     declineButton.addEventListener("click", event => {
-        fetch(`/api/games/${game.code}/invites`, { method: "DELETE" }).then(response => card.remove());
+        fetch(`/api/games/${game.code}/invites`, { method: "DELETE" }).then(response => {
+            if (response.ok) card.remove();
+        });
     });
 }
 
