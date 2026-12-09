@@ -25,7 +25,7 @@ function escapeHtml(text) {
 
 function percentChangeToStyle(percentChange) {
     if (!percentChange) return "";
-    return "color=" + (percentChange > 0 ? "#15803D" : "#B91C1C");
+    return "color: " + (percentChange > 0 ? "#15803D" : "#B91C1C");
 }
 
 function percentChangeToString(percentChange) {

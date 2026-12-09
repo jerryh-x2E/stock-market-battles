@@ -10,7 +10,7 @@ function signUp(username, password) {
         });
     }
 
-    const illegal = /[^a-zA-Z0-9_-]/
+    const illegal = /[^a-zA-Z0-9_-]/;
     if (illegal.test(username)) {
         return Promise.resolve({
             code: 400,
@@ -85,7 +85,7 @@ function getProfileInfo(userId) {
             games.code, 
             games.name, 
             games.end_date < NOW() AS finished,
-            ROUND(100 * (a.balance / games.starting_balance), 1) AS percent_return,
+            ROUND(100 * (1 - a.balance / games.starting_balance), 1) AS percent_return,
             user_rank,
             num_players
         FROM (
@@ -110,7 +110,12 @@ function getProfileInfo(userId) {
         WHERE a.user_id = $1
         ORDER BY games.end_date DESC
         LIMIT 5`, [userId]
-    ).then(result => result.rows).catch(error => {
+    ).then(result => {
+        result.rows.forEach(game => {
+            game.percent_return = Number(game.percent_return)
+        });
+        return result.rows;
+    }).catch(error => {
         console.error(error);   
     });
 
