@@ -126,6 +126,15 @@ function appendGame(game) {
     const gameInfo = document.createElement("small");
     const button = document.createElement("button");
 
+    const dateToString = date => {
+        const dateObj = new Date(date);
+        return dateObj.toLocaleString("en-US", {
+            timeZone: "America/New_York",
+            month: "short",
+            day: "numeric"
+        });
+    }
+
     card.className = "game card";
     title.className = "title card-row";
     gameInfo.className = "light";

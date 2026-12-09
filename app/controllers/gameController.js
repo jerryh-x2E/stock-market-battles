@@ -16,7 +16,7 @@ async function getInvitableGames(req, res) {
     if (!username) return res.status(400).send();
     try {
         const toInviteId = await getUserId(username);
-        const games = await getUnjoinedGamesByCreator(req.sessionUser.id, toInviteId);
+        const games = await getUnjoinedGamesByCreator(toInviteId, req.sessionUser.id);
         res.json({ games: games });
     } catch (error) {
         if (error instanceof RangeError) {
