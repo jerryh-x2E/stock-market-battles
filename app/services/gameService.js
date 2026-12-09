@@ -152,8 +152,81 @@ async function startGame(gameCode) {
 
     if (result.rowCount > 1) {
         pool.query(`DELETE FROM user_games WHERE game_code = $1 AND joined = FALSE`, [gameCode]);
+        const endDate = (
+            await pool.query(
+                `SELECT end_date FROM games WHERE code = $1`, [gameCode]
+            )
+        ).rows[0].end_date;
+        setTimeout(() => {
+            endGame(gameCode);
+        }, endDate - Date.now());
     } else {
         pool.query(`DELETE FROM games WHERE code = $1`, gameCode);
+    }
+}
+
+async function endGame(gameCode) {
+    const startingBalance = (
+        await pool.query(
+            "SELECT starting_balance FROM games WHERE code = $1",
+            [gameCode]
+        )
+    ).rows[0].starting_balance;
+
+    // sell all shares
+    await pool.query(
+        `UPDATE user_games AS ug
+        SET
+            cash = ug.cash + p.portfolio_value,
+            tickers = '{}',
+            shares = '{}'
+        FROM LATERAL (
+            SELECT COALESCE(SUM(u.s * sp.price), 0) AS portfolio_value
+            FROM UNNEST(ug.tickers, ug.shares) AS u(t, s)
+            JOIN STOCK PRICES AS sp ON u.t = sp.ticker
+        ) AS p
+        WHERE ug.game_code = $1`, [gameCode]
+    );
+
+    pool.query(
+        `UPDATE users AS u
+        SET 
+            games_played = u.games_played + 1,
+            best_return = CASE
+                WHEN u.best_return IS NULL THEN s.return
+                WHEN s.return > u.best_return THEN s.return
+                ELSE u.best_return
+            END,
+            games_won = CASE
+                WHEN s.pos = 1 THEN games_won + 1
+                ELSE u.games_won
+            END
+        FROM (
+            SELECT 
+                user_id, 
+                RANK() OVER(ORDER BY cash DESC) AS pos,
+                100 * (cash / $1 - 1) AS return
+            FROM user_games WHERE game_code = $2
+        ) AS s
+        WHERE u.id = s.user_id`, [startingBalance, gameCode]
+    );
+}
+
+async function startTimers() {
+    const result = await pool.query(
+        "SELECT code, start_date, end_date FROM games WHERE end_date > NOW()"
+    );
+    for (const game of result.rows) {
+        const currentTime = Date.now();
+        if (currentTime < game.start_date) {
+            setTimeout(() => {
+                startGame(game.code);
+            }, game.start_date - currentTime);
+        } else if (currentTime < game.end_date) {
+            setTimeout(() => {
+                endGame(game.code);
+            }, game.end_date - currentTime);
+        }
     }
 }
 
@@ -200,7 +273,7 @@ async function createGame(creator, startDate, endDate, startingBalance, name) {
         );
         setTimeout(() => {
             startGame(gameCode);
-        }, startDateObj - new Date());
+        }, startDateObj - Date.now());
         pool.query(
             `INSERT INTO user_games (user_id, game_code, joined, cash)
             VALUES ($1, $2, TRUE, $3)`, [creator, gameCode, startingBalance]
@@ -335,5 +408,6 @@ module.exports = {
     acceptInvite,
     rejectInvite,
     getPortfolio, 
-    getPrices
+    getPrices,
+    startTimers
 };

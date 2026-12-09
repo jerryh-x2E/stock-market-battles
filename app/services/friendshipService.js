@@ -31,7 +31,7 @@ function makeFriendRequest(senderId, receiverId) {
     ).then(
         result => ({ code: 200, msg: "OK" })
     ).catch(error => {
-        if (error.code === 23505) {
+        if (error.code === "23505") {
             return {code: 400, msg: "Friend request already exists" };
         } else {
             return { code: 500, msg: "Database insertion error" };

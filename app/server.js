@@ -7,6 +7,7 @@ const viewRouter = require("./routes/viewRouter.js");
 const userRouter = require("./routes/userRouter.js");
 const friendshipRouter = require("./routes/friendshipRouter.js");
 const gameRouter = require("./routes/gameRouter.js");
+const { startTimers } = require("./services/gameService.js");
 const { startPriceUpdater } = require("./services/priceUpdater.js");
 
 const hostname = "localhost";
@@ -26,5 +27,6 @@ app.use("/api/games", gameRouter);
 
 app.listen(port, hostname, () => {
     console.log(`http://${hostname}:${port}`);
-    startPriceUpdater(); 
+    startPriceUpdater();
+    startTimers();
 });
