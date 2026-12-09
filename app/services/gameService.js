@@ -231,7 +231,6 @@ async function startTimers() {
 }
 
 async function createGame(creator, startDate, endDate, startingBalance, name) {
-    const gameCode = await generateNewGameCode();
     if (name && name.length > 128) {
         return { code: 400, msg: "Name too long" };
     }
@@ -258,7 +257,8 @@ async function createGame(creator, startDate, endDate, startingBalance, name) {
     if (startDate >= endDate) {
         return { code: 400, msg: "End date must come after start date" };
     }
-
+    
+    const gameCode = await generateNewGameCode();
     try {
         const startDateResult = await pool.query(
             "SELECT $1::TIMESTAMP AT TIME ZONE 'America/New_York' AS time", 
@@ -278,7 +278,7 @@ async function createGame(creator, startDate, endDate, startingBalance, name) {
             `INSERT INTO user_games (user_id, game_code, joined, cash)
             VALUES ($1, $2, TRUE, $3)`, [creator, gameCode, startingBalance]
         );
-        return { code: 200, msg: "OK" };
+        return { code: 302, msg: gameCode };
     } catch (error) {
         console.error(error);
         return { code: 500, msg: "Database insertion error" };

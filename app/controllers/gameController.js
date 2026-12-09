@@ -102,7 +102,10 @@ async function createGameHandler(req, res) {
         return res.status(400).json({ msg: "Starting balance must be a positive number" });
     }
     const { code, msg } = await createGame(req.sessionUser.id, startDate, endDate, Number(startingCash), name);
-    res.status(code).json({ msg: msg });
+    if (code >= 400) {
+        return res.status(code).json({ msg: msg });
+    }
+    res.redirect(`/games/${msg}`);
 }
 
 function standings(req, res) {
