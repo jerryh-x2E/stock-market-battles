@@ -71,7 +71,7 @@ async function rejectInviteHandler(req, res) {
     const { gameCode } = req.params;
     try {
         const { code, msg } = await rejectInvite(req.sessionUser.id, gameCode);
-        res.status(code).msg({ msg: msg });
+        res.status(code).json({ msg: msg });
     } catch {
         res.status(500).json({ msg: "Something went wrong" });
     }

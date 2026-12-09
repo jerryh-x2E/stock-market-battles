@@ -68,6 +68,15 @@ function createActiveGameCard(game) {
     joinedGames.append(card);
 }
 
+function putNoInvitesMessage() {
+    if (invitedGames.children.length === 0) {
+        const p = document.createElement("p");
+        p.id = "no-invites";
+        p.textContent = "You currently have no invites";
+        document.getElementById("games-invited").append(p);
+    }
+}
+
 function createInviteCard(game) {
     const card = document.createElement("div");
     const title = document.createElement("div");
@@ -94,25 +103,34 @@ function createInviteCard(game) {
     acceptButton.textContent = "Accept";
     declineButton.textContent = "Decline";
 
-    buttonPair.append(acceptButton);
-    buttonPair.append(declineButton);
-
-    invitedGames.append(card);
-    
     acceptButton.addEventListener("click", event => {
         fetch(`/api/games/${game.code}/invites`, { method: "PUT" }).then(response => {
             if (response.ok) {
                 card.remove();
+                game.num_players++;
+                document.getElementById("no-games")?.remove();
                 createActiveGameCard(game);
             }
+            putNoInvitesMessage();
         });
     });
 
     declineButton.addEventListener("click", event => {
         fetch(`/api/games/${game.code}/invites`, { method: "DELETE" }).then(response => {
             if (response.ok) card.remove();
+            putNoInvitesMessage();
         });
     });
+
+    buttonPair.append(acceptButton);
+    buttonPair.append(declineButton);
+
+    footer.append(gameInfo);
+    footer.append(buttonPair);
+    card.append(title);
+    card.append(footer);
+
+    invitedGames.append(card);
 }
 
 startDateInput.min = startDateInput.value = getNextWeekday();
@@ -146,6 +164,7 @@ fetch("/api/games/active").then(response => {
         response.json().then(body => {
             if (body.games.length === 0) {
                 const p = document.createElement("p");
+                p.id = "no-games";
                 p.textContent = "You are not currently in any games";
                 document.getElementById("games-joined").append(p);
             } else {
@@ -158,13 +177,8 @@ fetch("/api/games/active").then(response => {
 fetch("/api/games/invited").then(response => {
     if (response.ok) {
         response.json().then(body => {
-            if (body.games.length === 0) {
-                const p = document.createElement("p");
-                p.textContent = "You currently have no invites";
-                document.getElementById("games-invited").append(p);
-            } else {
-                body.games.forEach(game => createInviteCard(game));
-            }
+            body.games.forEach(game => createInviteCard(game));
+            putNoInvitesMessage();
         });
     }
 });

@@ -192,13 +192,13 @@ inviteDialog.addEventListener("toggle", event => {
             if (response.ok) {
                 response.json().then(body => {
                     body.games.forEach(game => appendGame(game));
+                    if (gameList.children.length === 0) {
+                        const p = document.createElement("p");
+                        p.id = "no-invites";
+                        p.textContent = `You currently cannot invite ${friend} to any games.`;
+                        inviteDialog.append(p);
+                    }
                 });
-                if (gameList.children.length === 0) {
-                    const p = document.createElement("p");
-                    p.id = "no-invites";
-                    p.textContent = `You currently cannot invite ${friend} to any games.`;
-                    inviteDialog.append(p);
-                }
             }
         });
     }
