@@ -6,6 +6,7 @@ const dropdownMenu = username => (
     `<div id="dropdown">
         <div id="nav-user">${username}</div>
         <div id="dropdown-contents">
+            <button id="dashboard-link">Dashboard</button>
             <button id="profile-link">Profile</button>
             <button id="friends-link">Friends</button>
             <button id="logout">Log Out</button>

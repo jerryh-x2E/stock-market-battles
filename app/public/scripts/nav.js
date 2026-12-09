@@ -14,6 +14,10 @@ document.getElementById("nav-login")?.addEventListener("click", event => {
     window.location.href = "/login.html";
 });
 
+document.getElementById("dashboard-link")?.addEventListener("click", event => {
+    window.location.href = "/dashboard.html";
+});
+
 document.getElementById("profile-link")?.addEventListener("click", event => {
     window.location.href = "/profile";
 });
