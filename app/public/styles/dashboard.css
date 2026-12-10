@@ -1,3 +1,7 @@
+body { min-height: 100dvh; }
+
+#main { flex: 1; }
+
 #games-invited { margin-bottom: 1.5rem; }
 
 .active, .waiting {
@@ -20,11 +24,16 @@
     padding: 0.4em 0;
 }
 
-#create { padding: 1rem; }
+#create {
+    padding: 1rem; 
+    margin-top: auto;
+}
 #create > h3 { margin: 0; }
 
 .field { margin: 0.5rem 0; }
+
 label { font-size: small; font-weight: 500; }
+
 input { margin: 0.25rem 0; }
 
 #create-game { padding: 1rem 5rem; }

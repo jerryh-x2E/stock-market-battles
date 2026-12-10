@@ -72,7 +72,7 @@ function putNoInvitesMessage() {
     if (invitedGames.children.length === 0) {
         const p = document.createElement("p");
         p.id = "no-invites";
-        p.textContent = "You currently have no invites";
+        p.textContent = "You have not been invited to any games";
         document.getElementById("games-invited").append(p);
     }
 }

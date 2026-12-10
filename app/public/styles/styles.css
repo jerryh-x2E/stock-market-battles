@@ -27,7 +27,6 @@ h2 { align-content: center; }
 
 .error {
     color: red;
-    min-height: 1.6rem;
     padding: 0.5rem 0;
     border: none;
     border-radius: 8px;

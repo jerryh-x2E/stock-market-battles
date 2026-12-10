@@ -37,6 +37,10 @@ input {
     margin-top: 0.6rem;
 }
 
+.error {
+    min-height: 1.6rem;
+}
+
 #redirect {
     align-self: center;
 }
