@@ -161,7 +161,7 @@ async function startGame(gameCode) {
             endGame(gameCode);
         }, endDate - Date.now());
     } else {
-        pool.query(`DELETE FROM games WHERE code = $1`, gameCode);
+        pool.query(`DELETE FROM games WHERE code = $1`, [gameCode]);
     }
 }
 
@@ -185,6 +185,7 @@ async function endGame(gameCode) {
             FROM user_games AS t
             LEFT JOIN LATERAL UNNEST(t.tickers, t.shares) AS u(t, s) ON TRUE
             LEFT JOIN stock_prices AS sp ON u.t = sp.ticker
+            WHERE t.game_code = $1
             GROUP BY t.user_id
         ) AS p
         WHERE ug.game_code = $1 AND ug.user_id = p.user_id`, [gameCode]
