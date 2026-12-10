@@ -1,5 +1,5 @@
 const { getUserId, getProfileInfo } = require("../services/userService");
-const { getMyGames, getStandings, getPortfolio, getPrices } = require("../services/gameService.js");
+const { getStandings, getPortfolio, getPrices } = require("../services/gameService.js");
 
 const loginButton = `<button id="nav-login">Log In</button>`;
 const dropdownMenu = username => (

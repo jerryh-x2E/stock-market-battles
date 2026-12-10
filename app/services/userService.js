@@ -85,7 +85,7 @@ function getProfileInfo(userId) {
             games.code, 
             games.name, 
             games.end_date < NOW() AS finished,
-            ROUND(100 * (1 - a.balance / games.starting_balance), 1) AS percent_return,
+            ROUND(100 * (a.balance / games.starting_balance - 1), 1) AS percent_return,
             user_rank,
             num_players
         FROM (
@@ -112,7 +112,7 @@ function getProfileInfo(userId) {
         LIMIT 5`, [userId]
     ).then(result => {
         result.rows.forEach(game => {
-            game.percent_return = Number(game.percent_return)
+            game.percent_return = Number(game.percent_return);
         });
         return result.rows;
     }).catch(error => {
