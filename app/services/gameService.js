@@ -180,12 +180,14 @@ async function endGame(gameCode) {
             cash = ug.cash + p.portfolio_value,
             tickers = '{}',
             shares = '{}'
-        FROM LATERAL (
-            SELECT COALESCE(SUM(u.s * sp.price), 0) AS portfolio_value
-            FROM UNNEST(ug.tickers, ug.shares) AS u(t, s)
-            JOIN STOCK PRICES AS sp ON u.t = sp.ticker
+        FROM (
+            SELECT t.user_id, COALESCE(SUM(u.s * sp.price), 0) AS portfolio_value
+            FROM user_games AS t
+            LEFT JOIN LATERAL UNNEST(t.tickers, t.shares) AS u(t, s) ON TRUE
+            LEFT JOIN stock_prices AS sp ON u.t = sp.ticker
+            GROUP BY t.user_id
         ) AS p
-        WHERE ug.game_code = $1`, [gameCode]
+        WHERE ug.game_code = $1 AND ug.user_id = p.user_id`, [gameCode]
     );
 
     pool.query(
