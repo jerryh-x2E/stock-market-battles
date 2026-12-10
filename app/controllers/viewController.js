@@ -219,7 +219,7 @@ async function viewGame(req, res) {
         let tradePanel = "";
         if (status === "running") {
             tradePanel = `
-            <form id="trade-form" class="panel" data-code="${escapeHtml(code.toUpperCase())}">
+            <form id="trade-form" class="panel" data-code="${escapeHtml(code)}">
                 <h3>Trade</h3>
                 <label for="ticker">Stock</label>
                 <select id="ticker" required>
