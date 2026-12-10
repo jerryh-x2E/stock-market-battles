@@ -1,5 +1,5 @@
 const pool = require("../db.js");
-const env = require("../../env.json");
+const env = require("../config.js"); 
 
 const symbols1 = [
     "AAPL", "MSFT", "NVDA", "AMZN", "GOOGL", "GOOG", "META", "AVGO", "TSLA", "BRK.B",

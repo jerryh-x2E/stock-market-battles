@@ -1,6 +1,6 @@
 const express = require("express");
 const cookieParser = require("cookie-parser");
-const env = require("../env.json");
+const env = require("./config.js");
 
 const redirect = require("./middleware/redirect.js");
 const viewRouter = require("./routes/viewRouter.js");
@@ -10,8 +10,8 @@ const gameRouter = require("./routes/gameRouter.js");
 const { startTimers } = require("./services/gameService.js");
 const { startPriceUpdater } = require("./services/priceUpdater.js");
 
-const hostname = "localhost";
-const port = 3000;
+const hostname = "0.0.0.0";
+const port = process.env.PORT || 3000;
 
 const app = express();
 app.use(cookieParser());
