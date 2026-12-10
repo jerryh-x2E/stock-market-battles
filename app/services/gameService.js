@@ -48,15 +48,15 @@ async function getUserGames(userId, joined) {
 
 async function getRankAndBalance(userId, gameCode) {
     const result = await pool.query(
-        `SELECT user_rank, balance
+        `SELECT "rank", rounded_balance AS balance
         FROM (
             SELECT
-                RANK() OVER(PARTITION BY user_id ORDER BY balance DESC) AS user_rank,
+                RANK() OVER(ORDER BY balance DESC),
                 user_id,
-                balance
+                ROUND(balance, 2) AS rounded_balance
             FROM (
                 SELECT ug.user_id, ug.cash + COALESCE(SUM(u.s * sp.price), 0) AS balance
-                FROM user_games ug
+                FROM user_games AS ug
                 LEFT JOIN LATERAL unnest(ug.tickers, ug.shares) AS u(t, s) ON TRUE
                 LEFT JOIN stock_prices sp ON sp.ticker = u.t
                 WHERE ug.game_code = $1 AND ug.joined = TRUE
@@ -236,7 +236,7 @@ async function createGame(creator, startDate, endDate, startingBalance, name) {
     }
 
     const isValidISODate = dateStr => {
-        const dateRegex = /^\d{4}-\d{2}-\d{2}/
+        const dateRegex = /^\d{4}-\d{2}-\d{2}/;
         if (!dateRegex.test(dateStr)) return false;
 
         const date = new Date(dateStr);

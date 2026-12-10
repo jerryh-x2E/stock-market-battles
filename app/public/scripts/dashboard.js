@@ -57,7 +57,7 @@ function createActiveGameCard(game) {
         gameInfo.textContent = `Ends ${dateToString(game.end_date)}`
         fetch(`/api/games/${game.code}/rank-info`).then(response => response.json()).then(body => {
             const playerInfo = document.createElement("small");
-            playerInfo.textContent = `You're #${body.user_rank} · ${body.balance}`;
+            playerInfo.textContent = `You're #${body.rank} · $${body.balance}`;
             card.append(playerInfo);
         });
     } else {
