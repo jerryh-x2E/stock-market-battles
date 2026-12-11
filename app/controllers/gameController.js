@@ -105,7 +105,7 @@ async function createGameHandler(req, res) {
     if (code >= 400) {
         return res.status(code).json({ msg: msg });
     }
-    res.redirect(`/games/${msg}`);
+    res.json({ url: msg });
 }
 
 function standings(req, res) {

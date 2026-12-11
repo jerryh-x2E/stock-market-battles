@@ -281,7 +281,7 @@ async function createGame(creator, startDate, endDate, startingBalance, name) {
             `INSERT INTO user_games (user_id, game_code, joined, cash)
             VALUES ($1, $2, TRUE, $3)`, [creator, gameCode, startingBalance]
         );
-        return { code: 302, msg: gameCode };
+        return { code: 302, msg: `/games/${gameCode}` };
     } catch (error) {
         console.error(error);
         return { code: 500, msg: "Database insertion error" };

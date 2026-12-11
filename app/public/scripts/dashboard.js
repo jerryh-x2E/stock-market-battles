@@ -155,6 +155,9 @@ document.getElementById("create-game").addEventListener("click", event => {
             });
         } else {
             createError.textContent = "";
+            response.json().then(body => {
+                window.location.href = body.url;
+            });
         }
     })
 });
