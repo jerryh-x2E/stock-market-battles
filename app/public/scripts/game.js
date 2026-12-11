@@ -44,8 +44,7 @@ if (form) {
             tickerSelect.value = button.dataset.ticker;
             sharesInput.value = button.dataset.shares;
             updateTotal();
-            form.scrollIntoView({ behavior: "smooth" });
-            sharesInput.focus();
+            form.requestSubmit(form.querySelector('button[value="sell"]'));
         });
     });
 }
