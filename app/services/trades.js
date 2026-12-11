@@ -108,7 +108,7 @@ function buyStock(userId, game, ticker, shares) {
         return Promise.resolve(error);
     }
     ticker = ticker.toUpperCase();
-    if (!marketIsOpen()) {
+    if (!marketIsOpen() && process.env.DEMO_MODE !== "true") {
         return Promise.resolve({ code: 400, msg: "The market is closed. Trading opens 9:30 AM–4:00 PM ET on weekdays" });
     }
     return inRunningGame(userId, game).then(playing => {
@@ -148,7 +148,7 @@ function sellStock(userId, game, ticker, shares) {
         return Promise.resolve(error);
     }
     ticker = ticker.toUpperCase();
-    if (!marketIsOpen()) {
+    if (!marketIsOpen() && process.env.DEMO_MODE !== "true") {
         return Promise.resolve({ code: 400, msg: "The market is closed. Trading opens 9:30 AM–4:00 PM ET on weekdays" });
     }
  
